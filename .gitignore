@@ -17,5 +17,8 @@ docs/_build/
 *.fa
 *.fai
 
+.DS_Store
+*/.DS_Store
+
 # /export-generated transcripts (claude-code local command output)
 *-local-command-caveat*.txt
