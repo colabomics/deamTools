@@ -1,0 +1,449 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>align &mdash; DeamTools</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=a7ae4c86" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=fd825880"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="bam2bw" href="bam2bw.html" />
+    <link rel="prev" title="index" href="index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            DeamTools
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../installation.html#requirements">Requirements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../installation.html#install-deamtools">Install DeamTools</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../installation.html#python-dependencies">Python dependencies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../installation.html#verify-installation">Verify installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../installation.html#running-tests">Running tests</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Commands</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="index.html">index</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="index.html#synopsis">Synopsis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#arguments">Arguments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#requirements">Requirements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#how-it-works">How it works</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#outputs">Outputs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#examples">Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">align</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#synopsis">Synopsis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#required-inputs">Required inputs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#optional-arguments">Optional arguments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#requirements">Requirements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#how-it-works">How it works</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#examples">Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="bam2bw.html">bam2bw</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="bam2bw.html#synopsis">Synopsis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bam2bw.html#required-inputs">Required inputs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bam2bw.html#optional-arguments">Optional arguments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bam2bw.html#input-file-preparation">Input file preparation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bam2bw.html#examples">Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bam2bw.html#output">Output</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bam2bw.html#choosing-parameters">Choosing parameters</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="bam2fragment.html">bam2fragment</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="bam2fragment.html#synopsis">Synopsis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bam2fragment.html#required-inputs">Required inputs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bam2fragment.html#optional-arguments">Optional arguments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bam2fragment.html#output-format">Output format</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bam2fragment.html#examples">Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bam2fragment.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qc.html">qc</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qc.html#synopsis">Synopsis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qc.html#required-inputs">Required inputs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qc.html#optional-arguments">Optional arguments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qc.html#output-control">Output control</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qc.html#input-file-preparation">Input file preparation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qc.html#examples">Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qc.html#metrics">Metrics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qc.html#output">Output</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qc.html#choosing-parameters">Choosing parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qc.html#schema-2-0-definitions-and-missing-values">Schema 2.0: definitions and missing values</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qc.html#deaminase-and-alignment-diagnostics">Deaminase and alignment diagnostics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qc.html#compare-multiple-samples">Compare multiple samples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qc.html#interpretation-rules">Interpretation rules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qc.html#portable-directory-output">Portable directory output</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="match.html">match</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="match.html#synopsis">Synopsis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="match.html#required-inputs">Required inputs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="match.html#optional-arguments">Optional arguments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="match.html#requirements">Requirements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="match.html#how-it-works">How it works</a></li>
+<li class="toctree-l2"><a class="reference internal" href="match.html#output">Output</a></li>
+<li class="toctree-l2"><a class="reference internal" href="match.html#examples">Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="match.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="footprint.html">footprint</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="footprint.html#synopsis">Synopsis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="footprint.html#required-inputs">Required inputs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="footprint.html#optional-arguments">Optional arguments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="footprint.html#how-it-works">How it works</a></li>
+<li class="toctree-l2"><a class="reference internal" href="footprint.html#output">Output</a></li>
+<li class="toctree-l2"><a class="reference internal" href="footprint.html#examples">Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="footprint.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="seq2edit.html">seq2edit</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="seq2edit.html#synopsis">Synopsis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="seq2edit.html#required-inputs">Required inputs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="seq2edit.html#optional-arguments">Optional arguments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="seq2edit.html#how-it-works">How it works</a></li>
+<li class="toctree-l2"><a class="reference internal" href="seq2edit.html#outputs">Outputs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="seq2edit.html#examples">Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="seq2edit.html#notes">Notes</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../algorithm.html">Algorithm</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../algorithm.html#biological-basis">Biological basis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../algorithm.html#strand-convention">Strand convention</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../algorithm.html#deamination-aware-alignment-index-align">Deamination-aware alignment (<code class="docutils literal notranslate"><span class="pre">index</span></code> + <code class="docutils literal notranslate"><span class="pre">align</span></code>)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../algorithm.html#edit-detection-conventions">Edit detection conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../algorithm.html#tn5-cut-sites-bam2bw-event-tn5">Tn5 cut sites (<code class="docutils literal notranslate"><span class="pre">bam2bw</span> <span class="pre">--event</span> <span class="pre">tn5</span></code>)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../algorithm.html#signal-generation-bam2bw">Signal generation (<code class="docutils literal notranslate"><span class="pre">bam2bw</span></code>)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../algorithm.html#enzyme-sequence-bias">Enzyme sequence bias</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../algorithm.html#parallelism-and-output">Parallelism and output</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../algorithm.html#complexity">Complexity</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api.html#deamtools-align-index"><code class="docutils literal notranslate"><span class="pre">deamtools.align.index</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api.html#deamtools-align-align"><code class="docutils literal notranslate"><span class="pre">deamtools.align.align</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api.html#deamtools-preprocessing-bam2bw"><code class="docutils literal notranslate"><span class="pre">deamtools.preprocessing.bam2bw</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api.html#deamtools-preprocessing-bam2fragment"><code class="docutils literal notranslate"><span class="pre">deamtools.preprocessing.bam2fragment</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api.html#deamtools-qc"><code class="docutils literal notranslate"><span class="pre">deamtools.qc</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api.html#deamtools-motif-match"><code class="docutils literal notranslate"><span class="pre">deamtools.motif.match</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api.html#deamtools-footprint"><code class="docutils literal notranslate"><span class="pre">deamtools.footprint</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api.html#deamtools-utils"><code class="docutils literal notranslate"><span class="pre">deamtools.utils</span></code></a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">DeamTools</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">align</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/usage/align.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="align">
+<h1>align<a class="headerlink" href="#align" title="Link to this heading"></a></h1>
+<p>Align deaminated sequencing reads (single- or paired-end) to a reference prepared with <a class="reference internal" href="index.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">deamtools</span> <span class="pre">index</span></code></span></a>, writing a coordinate-sorted, indexed BAM.</p>
+<section id="synopsis">
+<h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading"></a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">deamtools</span> <span class="n">align</span> <span class="o">--</span><span class="n">fasta</span> <span class="n">FILE</span> <span class="o">--</span><span class="n">read1</span> <span class="n">FILE</span> <span class="o">--</span><span class="n">out_dir</span> <span class="n">DIR</span> <span class="o">--</span><span class="n">out_name</span> <span class="n">NAME</span> <span class="p">[</span><span class="n">options</span><span class="p">]</span>
+</pre></div>
+</div>
+</section>
+<section id="required-inputs">
+<h2>Required inputs<a class="headerlink" href="#required-inputs" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Argument</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--fasta</span> <span class="pre">FILE</span></code></p></td>
+<td><p>Reference FASTA. Must already have been indexed with <code class="docutils literal notranslate"><span class="pre">deamtools</span> <span class="pre">index</span></code> (i.e. <code class="docutils literal notranslate"><span class="pre">&lt;fasta&gt;.fai</span></code> and <code class="docutils literal notranslate"><span class="pre">&lt;fasta&gt;.deamtools.c2t.*</span></code> exist).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--read1</span> <span class="pre">FILE</span></code></p></td>
+<td><p>FASTQ for read 1, or the only FASTQ for single-end input. Plain or gzipped.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--out_dir</span> <span class="pre">DIR</span></code></p></td>
+<td><p>Output directory. Created automatically if it does not exist.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--out_name</span> <span class="pre">NAME</span></code></p></td>
+<td><p>Base name (without extension) for the output. Writes a sorted, indexed <code class="docutils literal notranslate"><span class="pre">&lt;out_dir&gt;/&lt;out_name&gt;.bam</span></code> (and <code class="docutils literal notranslate"><span class="pre">.bam.bai</span></code>).</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="optional-arguments">
+<h2>Optional arguments<a class="headerlink" href="#optional-arguments" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Argument</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--read2</span> <span class="pre">FILE</span></code></p></td>
+<td><p><em>(single-end)</em></p></td>
+<td><p>FASTQ for read 2. Provide it for paired-end alignment; omit for single-end.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--index</span> <span class="pre">FILE</span></code></p></td>
+<td><p><em>(next to the FASTA)</em></p></td>
+<td><p>Path to the converted reference built by <code class="docutils literal notranslate"><span class="pre">deamtools</span> <span class="pre">index</span></code> (<code class="docutils literal notranslate"><span class="pre">&lt;out_dir&gt;/&lt;out_name&gt;.deamtools.c2t</span></code>). Use this when the index was built with a custom <code class="docutils literal notranslate"><span class="pre">--out_dir</span></code>/<code class="docutils literal notranslate"><span class="pre">--out_name</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--read_group</span> <span class="pre">STR</span></code></p></td>
+<td><p><em>(none)</em></p></td>
+<td><p>Read-group line passed to <code class="docutils literal notranslate"><span class="pre">bwa</span> <span class="pre">mem</span> <span class="pre">-R</span></code>, e.g. <code class="docutils literal notranslate"><span class="pre">'&#64;RG\tID:s1\tSM:sample1\tLB:lib1\tPL:ILLUMINA'</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--threads</span> <span class="pre">INT</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
+<td><p>Threads used by <code class="docutils literal notranslate"><span class="pre">bwa</span> <span class="pre">mem</span></code> and (separately) <code class="docutils literal notranslate"><span class="pre">samtools</span> <span class="pre">sort</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--log_level</span> <span class="pre">LEVEL</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">INFO</span></code></p></td>
+<td><p>Global flag (before the subcommand): <code class="docutils literal notranslate"><span class="pre">DEBUG</span></code>, <code class="docutils literal notranslate"><span class="pre">INFO</span></code>, <code class="docutils literal notranslate"><span class="pre">WARNING</span></code>, <code class="docutils literal notranslate"><span class="pre">ERROR</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>By default <code class="docutils literal notranslate"><span class="pre">align</span></code> looks for the converted index next to the FASTA (<code class="docutils literal notranslate"><span class="pre">&lt;fasta&gt;.deamtools.c2t</span></code>). If you built it with a custom location — <code class="docutils literal notranslate"><span class="pre">deamtools</span> <span class="pre">index</span> <span class="pre">--fasta</span> <span class="pre">ref.fa</span> <span class="pre">--out_dir</span> <span class="pre">idx</span> <span class="pre">--out_name</span> <span class="pre">foo</span></code> — point <code class="docutils literal notranslate"><span class="pre">align</span></code> at it with <code class="docutils literal notranslate"><span class="pre">--index</span> <span class="pre">idx/foo.deamtools.c2t</span></code>. The <code class="docutils literal notranslate"><span class="pre">index</span></code> command logs this exact path (<code class="docutils literal notranslate"><span class="pre">Converted</span> <span class="pre">index:</span> <span class="pre">…</span></code>) so you can copy it.</p>
+</div>
+</section>
+<section id="requirements">
+<h2>Requirements<a class="headerlink" href="#requirements" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">bwa</span></code> and <code class="docutils literal notranslate"><span class="pre">samtools</span></code> must be on your <code class="docutils literal notranslate"><span class="pre">PATH</span></code>, and the reference must have been prepared with <code class="docutils literal notranslate"><span class="pre">deamtools</span> <span class="pre">index</span></code> first.</p>
+</section>
+<section id="how-it-works">
+<h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>FASTQ(s) ──[convert ×2]──▶ bwa mem -C ──[group + pick best]──▶ &lt;out_name&gt;.sam
+   2 candidates / read       |  three-letter   |  keep higher-scoring candidate
+   + stash original (YS)     |  alignment to   |  restore SEQ, strip f/r prefix
+   + mark candidate (YC)     |  f/r conv. ref  |  rebuild header
+                                                        │
+                                       samtools sort ───┴──▶ &lt;out_name&gt;.bam (+ .bai)
+</pre></div>
+</div>
+<p>Every read is emitted in <strong>two</strong> converted forms; bwa maps both, and the better-scoring one is kept. The chosen alignments are restored and written to <code class="docutils literal notranslate"><span class="pre">&lt;out_dir&gt;/&lt;out_name&gt;.sam</span></code>, which <code class="docutils literal notranslate"><span class="pre">samtools</span> <span class="pre">sort</span></code> then converts to a coordinate-sorted, indexed BAM. (The intermediate <code class="docutils literal notranslate"><span class="pre">.sam</span></code> is left in place.)</p>
+<section id="why-two-conversions-per-read">
+<h3>Why two conversions per read<a class="headerlink" href="#why-two-conversions-per-read" title="Link to this heading"></a></h3>
+<p>The ACCESS-ATAC deaminase edits cytosines on <strong>both</strong> strands of accessible DNA. After PCR a single read can therefore show <strong>both</strong> <code class="docutils literal notranslate"><span class="pre">C→T</span></code> (from same-strand C deamination) <strong>and</strong> <code class="docutils literal notranslate"><span class="pre">G→A</span></code> (from the complementary strand’s C deamination, read as a G→A relative to the forward reference). Converting a read in only one direction (the bwa-meth assumption) would leave the other direction as dense mismatches, hurting mappability for the most-edited (most accessible) reads.</p>
+<p>DeamTools instead aligns each read in <strong>both</strong> conversion directions and keeps whichever maps better, so a read dominated by either edit type is recovered. The reference (built by <a class="reference internal" href="index.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">deamtools</span> <span class="pre">index</span></code></span></a>) is doubly converted: <code class="docutils literal notranslate"><span class="pre">f&lt;chrom&gt;</span></code> = <code class="docutils literal notranslate"><span class="pre">C→T</span></code> of the forward sequence, <code class="docutils literal notranslate"><span class="pre">r&lt;chrom&gt;</span></code> = <code class="docutils literal notranslate"><span class="pre">G→A</span></code> of the forward sequence.</p>
+</section>
+<section id="on-the-fly-dual-conversion">
+<span id="1-on-the-fly-dual-conversion"></span><h3>1. On-the-fly dual conversion<a class="headerlink" href="#on-the-fly-dual-conversion" title="Link to this heading"></a></h3>
+<p>As reads are streamed to the aligner, each is written twice. The two converted copies share the <strong>original read name</strong>, carry the original sequence in a <code class="docutils literal notranslate"><span class="pre">YS:Z:</span></code> tag, and are marked with a <code class="docutils literal notranslate"><span class="pre">YC:Z:</span></code> candidate tag (both passed through <code class="docutils literal notranslate"><span class="pre">bwa</span> <span class="pre">mem</span> <span class="pre">-C</span></code>):</p>
+<ul class="simple">
+<li><p><strong>Single-end</strong> — two candidates per read: <code class="docutils literal notranslate"><span class="pre">C→T</span></code> (<code class="docutils literal notranslate"><span class="pre">YC:Z:ct</span></code>) and <code class="docutils literal notranslate"><span class="pre">G→A</span></code> (<code class="docutils literal notranslate"><span class="pre">YC:Z:ga</span></code>).</p></li>
+<li><p><strong>Paired-end</strong> — two <em>fragment orientations</em>, with a consistent direction for the whole pair, written interleaved so <code class="docutils literal notranslate"><span class="pre">bwa</span> <span class="pre">mem</span> <span class="pre">-p</span></code> pairs each:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">f</span></code> = (read 1 <code class="docutils literal notranslate"><span class="pre">C→T</span></code>, read 2 <code class="docutils literal notranslate"><span class="pre">G→A</span></code>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">r</span></code> = (read 1 <code class="docutils literal notranslate"><span class="pre">G→A</span></code>, read 2 <code class="docutils literal notranslate"><span class="pre">C→T</span></code>)</p></li>
+</ul>
+</li>
+</ul>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span>FASTQ record written to bwa:                Resulting (pre-restore) SAM tags:
+@read1  YS:Z:ACGTTCGA  YC:Z:ct              SEQ = ATGTTTGA   (C→T converted)
+ATGTTTGA                                    YS:Z:ACGTTCGA    (original, via -C)
++                                           YC:Z:ct          (candidate marker)
+IIIIIIII
+</pre></div>
+</div>
+<p>Reads with no quality string (e.g. FASTA input) get a placeholder quality.</p>
+</section>
+<section id="mapping-and-picking-the-best-candidate">
+<span id="2-mapping-and-picking-the-best-candidate"></span><h3>2. Mapping and picking the best candidate<a class="headerlink" href="#mapping-and-picking-the-best-candidate" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">bwa</span> <span class="pre">mem</span> <span class="pre">-C</span> <span class="pre">-t</span> <span class="pre">&lt;n&gt;</span> <span class="pre">[-p]</span> <span class="pre">[-R</span> <span class="pre">&lt;rg&gt;]</span> <span class="pre">&lt;converted_ref&gt;</span> <span class="pre">-</span></code> maps all candidates against the doubly-converted reference. bwa-mem preserves input order, so a read’s two candidates (which share the read name) come out consecutively. Records are grouped by read name and partitioned by their <code class="docutils literal notranslate"><span class="pre">YC</span></code> tag; the candidate with the higher <strong>primary alignment score</strong> is kept — for pairs that is the sum of the two mates’ <code class="docutils literal notranslate"><span class="pre">AS</span></code>, so a single consistent orientation (<code class="docutils literal notranslate"><span class="pre">f</span></code> or <code class="docutils literal notranslate"><span class="pre">r</span></code>) is chosen for the whole fragment. The losing candidate’s records are dropped. (On a tie the first orientation, <code class="docutils literal notranslate"><span class="pre">f</span></code>/<code class="docutils literal notranslate"><span class="pre">ct</span></code>, wins.)</p>
+</section>
+<section id="restoring-the-alignments">
+<span id="3-restoring-the-alignments"></span><h3>3. Restoring the alignments<a class="headerlink" href="#restoring-the-alignments" title="Link to this heading"></a></h3>
+<p>The kept records are rewritten back into the original reference space:</p>
+<ul class="simple">
+<li><p><strong>Header.</strong> BWA’s <code class="docutils literal notranslate"><span class="pre">&#64;SQ</span></code>/<code class="docutils literal notranslate"><span class="pre">&#64;HD</span></code> lines describe the doubled <code class="docutils literal notranslate"><span class="pre">f</span></code>/<code class="docutils literal notranslate"><span class="pre">r</span></code> contigs, so they are dropped and replaced with a fresh <code class="docutils literal notranslate"><span class="pre">&#64;HD</span> <span class="pre">VN:1.6</span> <span class="pre">SO:coordinate</span></code> plus one <code class="docutils literal notranslate"><span class="pre">&#64;SQ</span></code> per chromosome read from the original <code class="docutils literal notranslate"><span class="pre">&lt;fasta&gt;.fai</span></code>. Other header lines (<code class="docutils literal notranslate"><span class="pre">&#64;PG</span></code>, <code class="docutils literal notranslate"><span class="pre">&#64;RG</span></code>, <code class="docutils literal notranslate"><span class="pre">&#64;CO</span></code>) are passed through.</p></li>
+<li><p><strong>Reference names.</strong> The leading <code class="docutils literal notranslate"><span class="pre">f</span></code>/<code class="docutils literal notranslate"><span class="pre">r</span></code> is stripped from <code class="docutils literal notranslate"><span class="pre">RNAME</span></code> and <code class="docutils literal notranslate"><span class="pre">RNEXT</span></code>, so <code class="docutils literal notranslate"><span class="pre">fchr1</span></code>/<code class="docutils literal notranslate"><span class="pre">rchr1</span></code> both become <code class="docutils literal notranslate"><span class="pre">chr1</span></code>.</p></li>
+<li><p><strong>Read sequence.</strong> <code class="docutils literal notranslate"><span class="pre">SEQ</span></code> (the converted read) is replaced with the original from the <code class="docutils literal notranslate"><span class="pre">YS:Z:</span></code> tag — reverse-complemented for reverse-strand records (flag <code class="docutils literal notranslate"><span class="pre">0x10</span></code>), and trimmed by the CIGAR hard-clip lengths for hard-clipped records. The <code class="docutils literal notranslate"><span class="pre">YS</span></code> and <code class="docutils literal notranslate"><span class="pre">YC</span></code> tags are removed. Reference-dependent tags are restored as described below; <code class="docutils literal notranslate"><span class="pre">AS</span></code> and <code class="docutils literal notranslate"><span class="pre">XS</span></code> retain converted-reference scores.</p></li>
+</ul>
+<p>The result is a standard BAM whose coordinates, chromosome names, and read sequences are all in the original reference space, ready for <code class="docutils literal notranslate"><span class="pre">deamtools</span> <span class="pre">bam2bw</span></code>, <code class="docutils literal notranslate"><span class="pre">bam2fragment</span></code>, and <code class="docutils literal notranslate"><span class="pre">qc</span></code>.</p>
+</section>
+<section id="pipeline-and-threading">
+<h3>Pipeline and threading<a class="headerlink" href="#pipeline-and-threading" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">bwa</span> <span class="pre">mem</span></code> runs as a subprocess: a dedicated <strong>feeder thread</strong> writes both converted candidates of every read into BWA’s stdin while the main thread reads BWA’s stdout, groups records by read name to pick the best candidate, restores them, and writes the result to <code class="docutils literal notranslate"><span class="pre">&lt;out_name&gt;.sam</span></code>; an exception in the feeder is propagated and BWA’s exit code is checked. The SAM is then converted to a coordinate-sorted BAM with <code class="docutils literal notranslate"><span class="pre">samtools</span> <span class="pre">sort</span></code> and indexed with <code class="docutils literal notranslate"><span class="pre">samtools</span> <span class="pre">index</span></code>. Both <code class="docutils literal notranslate"><span class="pre">bwa</span> <span class="pre">mem</span></code> and <code class="docutils literal notranslate"><span class="pre">samtools</span> <span class="pre">sort</span></code> use the full <code class="docutils literal notranslate"><span class="pre">--threads</span></code> count (they run one after the other). Emitting two candidates per read roughly doubles the bwa input.</p>
+</section>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Paired-end, 8 threads</span>
+deamtools<span class="w"> </span>align<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--fasta<span class="w"> </span>hg38.fa<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--read1<span class="w"> </span>sample_R1.fq.gz<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--read2<span class="w"> </span>sample_R2.fq.gz<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--threads<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--out_dir<span class="w"> </span>results<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--out_name<span class="w"> </span>sample
+<span class="c1"># -&gt; results/sample.bam (+ results/sample.bam.bai)</span>
+
+<span class="c1"># Single-end with a read group</span>
+deamtools<span class="w"> </span>align<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--fasta<span class="w"> </span>hg38.fa<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--read1<span class="w"> </span>sample.fq.gz<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--read_group<span class="w"> </span><span class="s1">'@RG\tID:s1\tSM:sample1\tLB:lib1\tPL:ILLUMINA'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--out_dir<span class="w"> </span>results<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--out_name<span class="w"> </span>sample
+
+<span class="c1"># Index built in a custom location -&gt; point align at it with --index</span>
+deamtools<span class="w"> </span>index<span class="w"> </span>--fasta<span class="w"> </span>hg38.fa<span class="w"> </span>--out_dir<span class="w"> </span>indexes<span class="w"> </span>--out_name<span class="w"> </span>hg38
+deamtools<span class="w"> </span>align<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--fasta<span class="w"> </span>hg38.fa<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--index<span class="w"> </span>indexes/hg38.deamtools.c2t<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--read1<span class="w"> </span>sample_R1.fq.gz<span class="w"> </span>--read2<span class="w"> </span>sample_R2.fq.gz<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--out_dir<span class="w"> </span>results<span class="w"> </span>--out_name<span class="w"> </span>sample
+</pre></div>
+</div>
+</section>
+<section id="notes">
+<h2>Notes<a class="headerlink" href="#notes" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">bwa</span> <span class="pre">mem</span></code> and <code class="docutils literal notranslate"><span class="pre">samtools</span> <span class="pre">sort</span></code> each use the full <code class="docutils literal notranslate"><span class="pre">--threads</span></code> count (they run one after the other, not concurrently).</p></li>
+<li><p>The intermediate <code class="docutils literal notranslate"><span class="pre">&lt;out_name&gt;.sam</span></code> is kept alongside the BAM; delete it once you have the sorted BAM if you don’t need it.</p></li>
+<li><p>Paired FASTQs must contain the same number of reads in the same order; a length mismatch raises an error.</p></li>
+<li><p>The output BAM is coordinate-sorted and indexed, so it is immediately usable by the rest of the toolkit.</p></li>
+</ul>
+<section id="candidate-confidence-and-restored-sam-tags">
+<h3>Candidate confidence and restored SAM tags<a class="headerlink" href="#candidate-confidence-and-restored-sam-tags" title="Link to this heading"></a></h3>
+<p>Candidate selection still uses the sum of primary BWA alignment scores (<code class="docutils literal notranslate"><span class="pre">AS</span></code>)
+for each read or read pair. Candidates are compared in original-reference space
+(contig, position, strand, CIGAR and mate identity). When a competing mapped
+candidate has a different placement, the selected candidate’s MAPQ is capped at
+the difference between their summed scores. Thus equal-scoring distinct
+placements receive MAPQ 0; duplicate conversion candidates at the same placement
+do not lower MAPQ. This is a conservative score-gap ceiling, not a calibrated
+error-probability model, and never increases BWA’s MAPQ. It can reduce retention
+under downstream MAPQ filters compared with older DeamTools versions.</p>
+<p><code class="docutils literal notranslate"><span class="pre">NM</span></code> and <code class="docutils literal notranslate"><span class="pre">MD</span></code> are recalculated against the original FASTA after restoring read
+sequences. <code class="docutils literal notranslate"><span class="pre">SA</span></code> and <code class="docutils literal notranslate"><span class="pre">XA</span></code> references and edit distances are restored as well.
+<code class="docutils literal notranslate"><span class="pre">AS</span></code> and <code class="docutils literal notranslate"><span class="pre">XS</span></code> remain BWA scores in converted-reference space, used for candidate
+selection; they are not scores recomputed against the original reference.</p>
+<p>Paired FASTQ files must have matching read names in matching order. Conventional
+R1 <code class="docutils literal notranslate"><span class="pre">/1</span></code> and R2 <code class="docutils literal notranslate"><span class="pre">/2</span></code> suffixes are normalized to a shared name. Mismatched names or
+record counts raise an error rather than producing a successful BAM.</p>
+</section>
+<section id="per-record-conversion-counts">
+<h3>Per-record conversion counts<a class="headerlink" href="#per-record-conversion-counts" title="Link to this heading"></a></h3>
+<p>DeamTools adds two custom integer tags to mapped records with restored sequence:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Tag</p></th>
+<th class="head"><p>Definition</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ZC:i</span></code></p></td>
+<td><p>Number of reference C → read T observations</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ZG:i</span></code></p></td>
+<td><p>Number of reference G → read A observations</p></td>
+</tr>
+</tbody>
+</table>
+<p>Both patterns are counted regardless of the read’s strand, against the original
+FASTA, in the same pass as NM/MD. Counts use aligned bases (<code class="docutils literal notranslate"><span class="pre">M</span></code>, <code class="docutils literal notranslate"><span class="pre">=</span></code>, <code class="docutils literal notranslate"><span class="pre">X</span></code>) without
+an additional base-quality filter. Insertions, deletions, reference skips and
+soft/hard clipping do not contribute. Zero counts are explicitly written;
+unmapped records or records without sequence omit both tags.</p>
+<p>Each alignment record is counted independently, including secondary/supplementary
+records. Mates are counted separately without overlap merging. These are observed
+substitutions, not proof of enzymatic editing. Do not sum these tags as a
+replacement for quality-filtered, mate-merged QC statistics. <code class="docutils literal notranslate"><span class="pre">NM</span></code> still includes
+these substitutions. <code class="docutils literal notranslate"><span class="pre">ZC</span></code>/<code class="docutils literal notranslate"><span class="pre">ZG</span></code> are DeamTools-specific conventions, not globally
+standardized tags; any incoming values are replaced during restoration.</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="index.html" class="btn btn-neutral float-left" title="index" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="bam2bw.html" class="btn btn-neutral float-right" title="bam2bw" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Zhijian Li.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
