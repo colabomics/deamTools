@@ -89,7 +89,7 @@ The `match` command additionally needs the optional `pyjaspar` package to fetch 
 
 ```bash
 deamtools --version
-# deamtools 0.1.4
+# deamtools 0.1.5
 
 deamtools --help
 ```

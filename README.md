@@ -81,9 +81,10 @@ Use `--regions peaks.bed` to restrict analysis or `--threads 4` to parallelise.
 For Tn5 cuts, run `deamtools bam2bw --bam sample.sorted.bam --event tn5 --out_dir results --out_name cuts`
 to write `results/cuts.bw` without a FASTA.
 
-See [bam2bw usage and migration](docs/usage/bam2bw.md) for all options and
-changes from the 0.1.4 command line. Use the local checkout with `uv run deamtools`
-to access the development interface.
+Version 0.1.5 introduces the three-track output and removes the MAPQ and
+coverage thresholds from `bam2bw`. See the
+[migration guide](https://colabomics.github.io/deamTools/usage/bam2bw.html#migrating-from-0-1-4)
+for changes from 0.1.4.
 
 ## Running tests
 

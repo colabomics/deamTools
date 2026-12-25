@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "deamtools"
-version = "0.1.4"
+version = "0.1.5"
 description = "A Python command-line toolkit for deamination-based chromatin signal analysis."
 readme = "README.md"
 requires-python = ">=3.12"
