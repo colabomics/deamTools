@@ -1,9 +1,14 @@
+"""Write matched fragment-level edit tracks or read-level Tn5 cuts."""
+
 from __future__ import annotations
 
 import logging
 import os
-from collections.abc import Iterator, Sequence
+from collections.abc import Sequence
+from contextlib import ExitStack
+from dataclasses import dataclass
 from functools import partial
+from tempfile import TemporaryDirectory
 
 import numpy as np
 import pyBigWig
@@ -20,37 +25,46 @@ from deamtools.utils import (
 
 logger = logging.getLogger(__name__)
 
-
 _ACGT = frozenset("ACGT")
-
-# What the track counts: deamination edits, or Tn5 insertion (cut) sites.
 EVENT_EDIT = "edit"
 EVENT_TN5 = "tn5"
 EVENTS = (EVENT_EDIT, EVENT_TN5)
-
-# Default Tn5 shifts, signed and in the usual "+4/-5" form: added to
-# reference_start for a forward read, and to the *exclusive* reference_end for a
-# reverse one. Tn5 inserts as a dimer that nicks the two strands 9 bp apart, so
-# both fragments flanking one insertion carry the same 9-bp duplication
-# [p, p + 9): a forward read of the right-hand fragment starts at p, and a
-# reverse read of the left-hand one ends (exclusive) at p + 9. +4 and -5 put both
-# on p + 4, the centre base of the duplication. Raw, unshifted 5' ends are 0 and
-# -1, since a reverse read's 5' base is reference_end - 1.
 DEFAULT_FORWARD_SHIFT = 4
 DEFAULT_REVERSE_SHIFT = -5
 
+# Bound dense worker arrays as well as the temporary Python lists for pyBigWig.
+_MAX_BATCH_SPAN = 2_000_000
+_WRITE_CHUNK = 65_536
+_BATCHES_PER_WORKER = 8
 
-def _passes_filters(read: pysam.AlignedSegment, min_mapq: int) -> bool:
-    """Primary, non-duplicate, mapping-quality-passing read?"""
-    if (
+
+@dataclass(frozen=True, slots=True)
+class _Window:
+    """A disjoint output slice and its original BED/chromosome bounds."""
+
+    chrom: str
+    start: int
+    end: int
+    region_start: int
+    region_end: int
+
+
+@dataclass(slots=True)
+class _Signal:
+    window: _Window
+    counts: np.ndarray
+    coverage: np.ndarray | None = None  # absent for Tn5
+
+
+def _passes_filters(read: pysam.AlignedSegment) -> bool:
+    """Keep mapped primary records at every MAPQ, including zero."""
+    return not (
         read.is_unmapped
         or read.is_duplicate
         or read.is_qcfail
         or read.is_secondary
         or read.is_supplementary
-    ):
-        return False
-    return read.mapping_quality >= min_mapq
+    )
 
 
 def _tn5_cut_site(
@@ -58,14 +72,7 @@ def _tn5_cut_site(
     forward_shift: int = DEFAULT_FORWARD_SHIFT,
     reverse_shift: int = DEFAULT_REVERSE_SHIFT,
 ) -> int | None:
-    """0-based reference position of the Tn5 insertion that made this read.
-
-    That is the read's **5' end**, shifted: ``reference_start + forward_shift``
-    for a forward read, and ``reference_end + reverse_shift`` for a reverse one,
-    whose 5' end is its right-most aligned base. The defaults (+4, -5) land on
-    the centre of the 9-bp target-site duplication; see
-    ``DEFAULT_FORWARD_SHIFT`` for the geometry.
-    """
+    """Shift a read's 5' end, using the exclusive end on reverse reads."""
     if read.is_reverse:
         end = read.reference_end
         return None if end is None else end + reverse_shift
@@ -74,351 +81,137 @@ def _tn5_cut_site(
 
 def _get_cut_count(
     bam: pysam.AlignmentFile,
-    chrom: str,
-    start: int,
-    end: int,
+    window: _Window,
     extend_size: int,
-    min_mapq: int,
-    forward_shift: int = DEFAULT_FORWARD_SHIFT,
-    reverse_shift: int = DEFAULT_REVERSE_SHIFT,
+    forward_shift: int,
+    reverse_shift: int,
 ) -> np.ndarray:
-    """Tally per-base Tn5 cut sites in ``[start, end)``.
-
-    Every passing read contributes the cut at its 5' end (:func:`_tn5_cut_site`).
-    For paired-end data that is exactly both ends of each fragment -- the two
-    mates' 5' ends are the fragment's two ends, one Tn5 insertion each -- and for
-    single-end data it is the one end the read was sequenced from. So one rule
-    gives both layouts, including a mate whose partner was filtered out, which
-    keeps its own real cut.
-
-    Unlike edits, a cut needs no reference base and no base quality: it is a
-    property of where the read's alignment starts. Filters and ``extend_size``
-    work as they do for edits.
-    """
-    width = end - start
-    signal = np.zeros(width, dtype=np.float32)
-    for read in bam.fetch(reference=chrom, start=start, end=end):
-        if not _passes_filters(read, min_mapq):
+    """Count shifted read ends, clipping extension only at real region edges."""
+    start, end = window.start, window.end
+    counts = np.zeros(end - start, dtype=np.uint32)
+    # A shifted or extended cut can affect a neighbouring output slice. Read
+    # enough context for those contributions, retaining the original BED rule.
+    pad = extend_size + max(abs(forward_shift), abs(reverse_shift + 1))
+    lo = max(window.region_start, start - pad)
+    hi = min(window.region_end, end + pad)
+    for read in bam.fetch(window.chrom, lo, hi):
+        if not _passes_filters(read):
             continue
         cut = _tn5_cut_site(read, forward_shift, reverse_shift)
-        if cut is None or not start <= cut < end:
+        if cut is None or not window.region_start <= cut < window.region_end:
             continue
-        idx = cut - start
-        if extend_size > 0:
-            signal[max(0, idx - extend_size) : min(idx + extend_size + 1, width)] += 1
-        else:
-            signal[idx] += 1
-    return signal
+        left = max(start, cut - extend_size)
+        right = min(end, cut + extend_size + 1)
+        if left < right:
+            if extend_size:
+                counts[left - start : right - start] += 1
+            else:
+                counts[cut - start] += 1
+    return counts
 
 
 def _get_edit_count(
     bam: pysam.AlignmentFile,
     fasta: pysam.FastaFile,
-    chrom: str,
-    start: int,
-    end: int,
-    extend_size: int,
-    min_mapq: int,
+    window: _Window,
     min_baseq: int,
-    want_coverage: bool = False,
-) -> tuple[np.ndarray, np.ndarray | None]:
-    """Tally per-base deamination edit counts, and coverage, in a region.
-
-    Iterates every primary, non-duplicate aligned read overlapping
-    ``[start, end)`` on ``chrom`` and counts deamination events at each
-    reference base. An event is recorded at any reference position where
-    the aligned read base differs from the reference in either of the two
-    deamination patterns: ``C -> T`` or ``G -> A``. The check is
-    strand-agnostic: the same mismatch pattern is counted regardless of
-    whether the read maps to the forward or reverse strand.
-
-    Counting is per **fragment**, not per record. Records are grouped with
-    :func:`~deamtools.utils.iter_fragments` and each fragment's mates are
-    collapsed by :func:`~deamtools.utils.merge_fragment_bases`, so a
-    reference position that both mates cover contributes one event and one
-    unit of coverage rather than two -- mates overlap whenever the insert is
-    shorter than twice the read length, and that overlap is the middle of
-    the fragment, not a random subset of positions.
-
-    When ``extend_size > 0`` each event is broadcast symmetrically into a
-    window of width ``2 * extend_size + 1`` around the editing site
-    (clipped to the region boundaries), matching the behaviour of the
-    upstream reference implementation
-    (https://github.com/pinellolab/ACCESS-ATAC).
-
-    Parameters
-    ----------
-    bam : pysam.AlignmentFile
-        Open BAM handle. Must be coordinate-sorted and indexed.
-    fasta : pysam.FastaFile
-        Open reference FASTA handle. Must be indexed (``.fai`` present).
-    chrom : str
-        Chromosome name.
-    start, end : int
-        Half-open ``[start, end)`` interval on ``chrom``.
-    extend_size : int
-        Symmetric extension width in base pairs. Set to ``0`` to record one
-        unit at the exact editing site.
-    min_mapq : int
-        Skip reads whose mapping quality is strictly below this value.
-    min_baseq : int
-        Skip individual read bases whose quality is strictly below this
-        value.
-    want_coverage : bool, default False
-        Also return per-base fragment coverage (positions where the merged
-        fragment called an A, C, G or T). Computed in the same pass, so the
-        numerator and denominator of a ratio always see the same fragments;
-        skipped when not needed, since it is a write per aligned base.
-
-    Returns
-    -------
-    signal : numpy.ndarray
-        1-D ``float32`` array of length ``end - start``. Each entry is the
-        number of deamination events at that base within the region.
-    coverage : numpy.ndarray or None
-        Same shape, giving per-base ACGT fragment coverage; ``None`` unless
-        ``want_coverage``.
-
-    Notes
-    -----
-    Reads flagged as unmapped, duplicate, QC-fail, secondary, or
-    supplementary are skipped before the MAPQ check. Indels are handled
-    naturally by :meth:`pysam.AlignedSegment.get_aligned_pairs` with
-    ``matches_only=True``: only matched (M/=/X) bases contribute.
-    """
-    width = end - start
-    signal = np.zeros(width, dtype=np.float32)
-    coverage = np.zeros(width, dtype=np.float32) if want_coverage else None
+) -> tuple[np.ndarray, np.ndarray]:
+    """Count edits and eligible observations in the same merged fragments."""
+    chrom, start, end = window.chrom, window.start, window.end
+    counts = np.zeros(end - start, dtype=np.uint32)
+    coverage = np.zeros_like(counts)
     ref_seq = fasta.fetch(chrom, start, end).upper()
-
-    def passing_reads() -> Iterator[pysam.AlignedSegment]:
-        for read in bam.fetch(reference=chrom, start=start, end=end):
-            if _passes_filters(read, min_mapq):
-                yield read
-
-    for fragment in iter_fragments(passing_reads()):
-        bases = merge_fragment_bases(fragment, min_baseq, start, end)
-        for ref_pos, read_base in bases.items():
-            idx = ref_pos - start
-
-            if coverage is not None and read_base in _ACGT:
-                coverage[idx] += 1
-
-            ref_base = ref_seq[idx]
-            if (ref_base == "C" and read_base == "T") or (
-                ref_base == "G" and read_base == "A"
-            ):
-                if extend_size > 0:
-                    lo = max(0, idx - extend_size)
-                    hi = min(idx + extend_size + 1, width)
-                    signal[lo:hi] += 1
-                else:
-                    signal[idx] += 1
-
-    return signal, coverage
-
-
-def _signal_for_region(
-    bam_path: str,
-    fasta_path: str | None,
-    chrom: str,
-    start: int,
-    end: int,
-    mode: str,
-    min_mapq: int,
-    min_baseq: int,
-    extend_size: int,
-    min_coverage: int,
-    event: str = EVENT_EDIT,
-    forward_shift: int = DEFAULT_FORWARD_SHIFT,
-    reverse_shift: int = DEFAULT_REVERSE_SHIFT,
-) -> tuple[str, int, int, np.ndarray]:
-    """Compute the per-base signal for a single genomic region.
-
-    Wraps :func:`_get_edit_count` so the result can be dispatched to a
-    worker process. The returned tuple includes the input coordinates so
-    the orchestrator can assemble outputs in BigWig-sorted order
-    independent of completion order.
-
-    Parameters
-    ----------
-    bam_path, fasta_path : str
-        Paths to the BAM and reference FASTA. Both are opened locally so
-        the function is safe to run in a worker process (pysam handles
-        are not thread-safe).
-    chrom : str
-        Chromosome name.
-    start, end : int
-        Half-open ``[start, end)`` interval on ``chrom``.
-    mode : {"count", "ratio"}
-        Signal type. ``"count"`` returns the edit count (possibly extended
-        when ``extend_size > 0``). ``"ratio"`` returns
-        ``edit_count / total_coverage`` with positions whose coverage is
-        strictly below ``min_coverage`` masked to ``0``.
-    min_mapq, min_baseq, extend_size, min_coverage : int
-        See :func:`run_bam2bw`.
-
-    Returns
-    -------
-    chrom : str
-        Echoed input chromosome.
-    start, end : int
-        Echoed input coordinates.
-    signal : numpy.ndarray
-        1-D ``float32`` array of length ``end - start``.
-    """
-    [(_, _, _, signal)] = _signal_for_batch(
-        bam_path=bam_path,
-        fasta_path=fasta_path,
-        regions=[(chrom, start, end)],
-        mode=mode,
-        min_mapq=min_mapq,
-        min_baseq=min_baseq,
-        extend_size=extend_size,
-        min_coverage=min_coverage,
-        event=event,
-        forward_shift=forward_shift,
-        reverse_shift=reverse_shift,
-    )
-    return chrom, start, end, signal
-
-
-def _region_signal(
-    bam: pysam.AlignmentFile,
-    fasta: pysam.FastaFile | None,
-    chrom: str,
-    start: int,
-    end: int,
-    mode: str,
-    min_mapq: int,
-    min_baseq: int,
-    extend_size: int,
-    min_coverage: int,
-    event: str,
-    forward_shift: int = DEFAULT_FORWARD_SHIFT,
-    reverse_shift: int = DEFAULT_REVERSE_SHIFT,
-) -> np.ndarray:
-    """One region's per-base signal, from handles the caller already opened."""
-    if event == EVENT_TN5:
-        return _get_cut_count(
-            bam, chrom, start, end, extend_size, min_mapq, forward_shift, reverse_shift
+    if len(ref_seq) != end - start:
+        raise ValueError(
+            f"Reference shorter than requested interval {chrom}:{start}-{end}"
         )
-
-    assert fasta is not None  # opened for every edit-mode batch
-    edits, coverage = _get_edit_count(
-        bam=bam,
-        fasta=fasta,
-        chrom=chrom,
-        start=start,
-        end=end,
-        extend_size=extend_size if mode == "count" else 0,
-        min_mapq=min_mapq,
-        min_baseq=min_baseq,
-        want_coverage=mode == "ratio",
-    )
-    if mode == "count":
-        return edits
-
-    assert coverage is not None  # set whenever want_coverage was requested
-    coverage = np.where(coverage < min_coverage, 0.0, coverage)
-    signal = np.zeros_like(edits)
-    np.divide(edits, coverage, out=signal, where=coverage > 0)
-    return signal
+    reads = (r for r in bam.fetch(chrom, start, end) if _passes_filters(r))
+    for fragment in iter_fragments(reads, coordinate_sorted=True):
+        bases = merge_fragment_bases(fragment, min_baseq, start, end)
+        for pos, base in bases.items():
+            idx = pos - start
+            ref = ref_seq[idx]
+            if ref not in ("C", "G") or base not in _ACGT:
+                continue
+            coverage[idx] += 1
+            if (ref == "C" and base == "T") or (ref == "G" and base == "A"):
+                counts[idx] += 1
+    return counts, coverage
 
 
 def _signal_for_batch(
     bam_path: str,
     fasta_path: str | None,
-    regions: Sequence[tuple[str, int, int]],
-    mode: str,
-    min_mapq: int,
+    windows: Sequence[_Window],
     min_baseq: int,
     extend_size: int,
-    min_coverage: int,
-    event: str = EVENT_EDIT,
-    forward_shift: int = DEFAULT_FORWARD_SHIFT,
-    reverse_shift: int = DEFAULT_REVERSE_SHIFT,
-) -> list[tuple[str, int, int, np.ndarray]]:
-    """Compute a batch of regions with one BAM (and FASTA) handle between them.
-
-    This is the unit of work handed to a worker. Opening a BAM reads its whole
-    index, so opening one per region -- as bam2bw used to -- made a peak run
-    mostly index loading: over 57k HepG2 peaks, counting Tn5 cuts on the
-    single-end BAM took as long as counting edits (43 s vs 44 s), though a cut
-    is trivial to compute next to an edit. Batches are runs of neighbouring
-    regions (see :func:`_batch_regions`), so successive fetches also land in
-    nearby parts of the file. Tn5 batches never open the FASTA.
-    """
-    fasta: pysam.FastaFile | None = None
-    if event != EVENT_TN5:
-        if fasta_path is None:
-            raise ValueError("counting edits needs the reference FASTA (fasta_path)")
-        fasta = pysam.FastaFile(fasta_path)
-    try:
-        with pysam.AlignmentFile(bam_path, "rb") as bam:
+    event: str,
+    forward_shift: int,
+    reverse_shift: int,
+) -> list[_Signal]:
+    """Open each input once per batch in the process doing the counting."""
+    with pysam.AlignmentFile(bam_path, "rb") as bam:
+        if event == EVENT_TN5:
             return [
-                (
-                    chrom,
-                    start,
-                    end,
-                    _region_signal(
-                        bam,
-                        fasta,
-                        chrom,
-                        start,
-                        end,
-                        mode,
-                        min_mapq,
-                        min_baseq,
-                        extend_size,
-                        min_coverage,
-                        event,
-                        forward_shift,
-                        reverse_shift,
-                    ),
+                _Signal(
+                    w, _get_cut_count(bam, w, extend_size, forward_shift, reverse_shift)
                 )
-                for chrom, start, end in regions
+                for w in windows
             ]
-    finally:
-        if fasta is not None:
-            fasta.close()
-
-
-# A batch is capped at this many reference bases. On a whole-genome run every
-# region is a chromosome, so the cap keeps them one per batch and a worker never
-# holds several chromosome-length arrays at once; small peaks pack far below it.
-_MAX_BATCH_SPAN = 50_000_000
-# Batches per worker, so a slow batch does not leave the other workers idle.
-_BATCHES_PER_WORKER = 8
+        if fasta_path is None:
+            raise ValueError("Counting edits requires the reference FASTA")
+        with pysam.FastaFile(fasta_path) as fasta:
+            return [
+                _Signal(w, *_get_edit_count(bam, fasta, w, min_baseq)) for w in windows
+            ]
 
 
 def _batch_regions(
     regions: Sequence[tuple[str, int, int]], workers: int
-) -> list[list[tuple[str, int, int]]]:
-    """Split sorted regions into contiguous runs of roughly equal total span.
-
-    With one worker there is nothing to balance, so everything goes in as few
-    batches as the span cap allows -- the serial path gains as much from
-    opening the BAM once as the parallel one does. Order is preserved, so
-    concatenating the batches gives ``regions`` back.
-    """
-    if not regions:
-        return []
+) -> list[list[_Window]]:
+    """Split long intervals and pack adjacent work in reference order."""
     total = sum(end - start for _, start, end in regions)
-    n_target = 1 if workers <= 1 else workers * _BATCHES_PER_WORKER
-    span_goal = max(1, min(_MAX_BATCH_SPAN, -(-total // n_target)))
-    batches: list[list[tuple[str, int, int]]] = []
-    current: list[tuple[str, int, int]] = []
+    target = 1 if workers <= 1 else workers * _BATCHES_PER_WORKER
+    goal = max(1, min(_MAX_BATCH_SPAN, -(-total // target)))
+    batches: list[list[_Window]] = []
+    current: list[_Window] = []
     span = 0
-    for region in regions:
-        width = region[2] - region[1]
-        if current and span + width > span_goal:
-            batches.append(current)
-            current, span = [], 0
-        current.append(region)
-        span += width
-    batches.append(current)
+    for chrom, lo, hi in regions:
+        for start in range(lo, hi, _MAX_BATCH_SPAN):
+            end = min(hi, start + _MAX_BATCH_SPAN)
+            width = end - start
+            if current and span + width > goal:
+                batches.append(current)
+                current = []
+                span = 0
+            current.append(_Window(chrom, start, end, lo, hi))
+            span += width
+    if current:
+        batches.append(current)
     return batches
+
+
+def _write_signal(tracks: dict, signal: _Signal) -> None:
+    """Write identical coordinates in all three edit files, including true zeros."""
+    window, counts, coverage = signal.window, signal.counts, signal.coverage
+    support = counts if coverage is None else coverage
+    for first in range(0, len(counts), _WRITE_CHUNK):
+        idx = np.flatnonzero(support[first : first + _WRITE_CHUNK]) + first
+        if not idx.size:
+            continue
+        starts = (idx + window.start).tolist()
+        values = counts[idx]
+        tracks["count"].addEntries(
+            window.chrom, starts, values=values.astype(float).tolist(), span=1
+        )
+        if coverage is not None:
+            depth = coverage[idx]
+            tracks["coverage"].addEntries(
+                window.chrom, starts, values=depth.astype(float).tolist(), span=1
+            )
+            tracks["ratio"].addEntries(
+                window.chrom, starts, values=(values / depth).tolist(), span=1
+            )
 
 
 def run_bam2bw(
@@ -428,267 +221,123 @@ def run_bam2bw(
     out_name: str,
     chrom_sizes_path: str | None = None,
     bed_path: str | None = None,
-    min_mapq: int = 20,
+    *,
     min_baseq: int = 20,
     extend_size: int = 0,
     threads: int = 1,
-    mode: str = "count",
-    min_coverage: int = 1,
-    normalize: bool = False,
-    scale_factor: float = 1_000_000.0,
     event: str = EVENT_EDIT,
     forward_shift: int | None = None,
     reverse_shift: int | None = None,
 ) -> None:
-    """Convert a BAM file to a per-base BigWig track of deamination signal.
-
-    Drives the end-to-end pipeline: enumerates genomic regions (either the
-    intervals in ``bed_path`` or one region per chromosome derived from the
-    BAM header), computes the per-base signal for each region in parallel
-    via :func:`_signal_for_region`, and writes a BigWig with one entry per
-    non-zero base in sorted order.
-
-    The algorithm mirrors the upstream ACCESS-ATAC reference
-    (https://github.com/pinellolab/ACCESS-ATAC): edits are counted in a
-    strand-agnostic fashion (``C->T`` or ``G->A`` reference mismatches);
-    ``--extend_size`` applies only in count mode; the fraction mode
-    denominator is the total ACGT coverage with positions below
-    ``min_coverage`` masked to zero.
-
-    Both the edit count and the ratio denominator are per **fragment**: the
-    mates of a pair are merged before counting, so a reference position that
-    both mates cover contributes once, not twice. Numerator and denominator
-    are computed in the same pass over the same fragments, and both honour
-    ``min_mapq`` -- before 2026-09-10 the denominator came from
-    ``count_coverage``, which applies no mapping-quality filter, so ratio mode
-    was dividing edits from MAPQ-passing reads by coverage that included reads
-    the numerator had excluded.
+    """Write per-base editing counts, ratios and coverage or Tn5 insertion counts.
 
     Parameters
     ----------
     bam_path : str
-        Path to the coordinate-sorted, indexed BAM file.
+        Coordinate-sorted, indexed BAM. Mapped primary reads of any MAPQ are
+        eligible, excluding duplicates and QC failures.
     fasta_path : str or None
-        Path to the indexed reference FASTA file
-        (``samtools faidx``-style ``.fai`` required). Needed to call edits;
-        with ``event="tn5"`` it may be ``None`` and is never opened, since a
-        cut site depends only on where a read aligns.
-    out_dir : str
-        Output directory. Created if it does not already exist.
-    out_name : str
-        Base name (without extension) for the output; the BigWig is written to
-        ``<out_dir>/<out_name>.bw``.
+        Indexed reference FASTA for edits. Pass None for Tn5.
+    out_dir, out_name : str
+        Output directory and filename prefix. Editing writes .count.bw,
+        .ratio.bw and .coverage.bw. Tn5 writes .bw.
     chrom_sizes_path : str, optional
-        Tab-delimited chromosome-sizes file in UCSC format
-        (``chrom`` ``<TAB>`` ``size`` per line). When ``None`` (default),
-        chromosome sizes are inferred from the BAM header.
+        Two-column chromosome sizes file. Defaults to BAM header sizes.
     bed_path : str, optional
-        BED file restricting analysis to a subset of intervals. When ``None``
-        (default), the entire genome is processed. The BED is parsed with
-        :func:`_load_regions`, which merges overlapping/adjacent intervals
-        to prevent double-counting.
-    min_mapq : int, default 20
-        Minimum read mapping quality.
+        Limit processing to merged BED intervals. Defaults to all contigs.
     min_baseq : int, default 20
-        Minimum base quality at a position to count an editing event.
+        Minimum base quality for both edits and coverage. Ignored for Tn5.
     extend_size : int, default 0
-        Symmetric extension width in base pairs. Only applied in count
-        mode: each editing event is broadcast into a window of width
-        ``2 * extend_size + 1`` centred on the editing site (clipped to
-        the enclosing region). Ignored in ratio mode.
+        Tn5 only. Extend each shifted cut this many bases in either direction.
     threads : int, default 1
-        Number of worker processes used to process regions in parallel.
-        With 1 everything runs in this process.
-    mode : {"count", "ratio"}, default "count"
-        Signal to write to the BigWig.
-
-        * ``"count"`` — raw per-base deamination edit count.
-        * ``"ratio"`` — per-base conversion ratio
-          ``edit_count / total_coverage``. Positions whose total ACGT
-          coverage is strictly below ``min_coverage`` are written as
-          ``0``. Edits only; rejected with ``event="tn5"``.
+        Number of worker processes.
     event : {"edit", "tn5"}, default "edit"
-        What the track counts.
-
-        * ``"edit"`` — deamination events (C->T or G->A reference
-          mismatches), per fragment, as described above.
-        * ``"tn5"`` — Tn5 insertion sites: the 5' end of every passing read,
-          shifted +4 (forward) or -5 (reverse, from the exclusive end) onto
-          the centre of the 9-bp target-site duplication. A paired-end
-          fragment therefore contributes both of its ends and a single-end
-          read its start. ``min_baseq`` does not apply; ``min_mapq``,
-          the flag filters, ``extend_size`` and ``normalize`` do.
+        Select the three edit tracks or the single read-end track.
     forward_shift, reverse_shift : int, optional
-        Tn5 cut-site shifts, signed: the cut is ``reference_start +
-        forward_shift`` for a forward read and ``reference_end +
-        reverse_shift`` for a reverse one (``reference_end`` is exclusive).
-        Default +4 and -5, which put both reads of one insertion on the centre
-        base of the 9-bp duplication. ``0`` and ``-1`` give raw, unshifted 5'
-        ends; a BAM already shifted +4/-5 upstream wants ``0`` and ``0``. Only
-        used with ``event="tn5"``; setting either with ``event="edit"`` logs a
-        warning and has no effect.
-    min_coverage : int, default 1
-        Coverage threshold for ratio mode (ignored when ``mode="count"``).
-        Positions whose total ACGT coverage is strictly below this value
-        report a ratio of ``0`` rather than a noisy small-denominator
-        fraction.
-    normalize : bool, default False
-        Apply reads-per-million-style normalization to the **count**-mode
-        signal: every value is scaled by ``scale_factor / total``, where
-        ``total`` is the genome-wide sum of the count signal. The written
-        track therefore sums to ``scale_factor`` (with ``extend_size=0`` this
-        is counts-per-``scale_factor`` edits). Ignored in ratio mode.
-    scale_factor : float, default 1_000_000
-        Target total for ``--normalize`` (1e6 gives reads/counts-per-million).
+        Tn5 offsets from the forward start and exclusive reverse end
+        (defaults +4 and -5). Use 0 and -1 for unshifted 5' ends.
 
     Returns
     -------
     None
-        The BigWig is written to ``<out_dir>/<out_name>.bw`` as a side effect. The
-        header lists every chromosome from ``chrom_sizes_path`` (or the BAM
-        header); chromosomes with no signal are present in the header but
-        carry no entries.
+        Writes BigWig files to disk.
 
-    Raises
-    ------
-    ValueError
-        If ``mode`` is not ``"count"`` or ``"ratio"``.
-    FileNotFoundError
-        Re-raised from :mod:`pysam` / :mod:`pyBigWig` if any required input
-        or index file is missing.
-
-    See Also
-    --------
-    _get_edit_count : Per-region fragment counter used internally.
-    _load_regions : BED loader used to restrict processing.
+    Notes
+    -----
+    At reference C/G sites each merged fragment with a passing A/C/G/T call
+    contributes one unit of coverage. C to T and G to A contribute one edit
+    regardless of orientation. All three edit tracks store the same positions
+    with positive coverage. Unedited observations have count and ratio zero.
+    Unobserved and non-editable positions have no entry.
     """
-    if mode not in ("count", "ratio"):
-        raise ValueError(f"mode must be 'count' or 'ratio', got {mode!r}")
     if event not in EVENTS:
         raise ValueError(f"event must be one of {', '.join(EVENTS)}, got {event!r}")
-    if event == EVENT_TN5 and mode == "ratio":
-        raise ValueError(
-            "mode='ratio' divides edits by coverage and has no meaning for Tn5 "
-            "cut sites; use mode='count' with event='tn5'"
-        )
     if event == EVENT_EDIT and fasta_path is None:
-        raise ValueError(
-            "event='edit' needs the reference FASTA to call edits; only "
-            "event='tn5' can run without it"
-        )
+        raise ValueError("event='edit' requires an indexed reference FASTA")
+    if extend_size < 0:
+        raise ValueError("extend_size must be non-negative")
+    if event == EVENT_EDIT and extend_size:
+        raise ValueError("extend_size applies to event='tn5' only")
     if event == EVENT_EDIT and (forward_shift is not None or reverse_shift is not None):
         logger.warning(
             "--forward_shift/--reverse_shift apply to --event tn5 only; ignored"
         )
-    forward_shift = DEFAULT_FORWARD_SHIFT if forward_shift is None else forward_shift
-    reverse_shift = DEFAULT_REVERSE_SHIFT if reverse_shift is None else reverse_shift
-
-    output_path = os.path.join(out_dir, f"{out_name}.bw")
-
-    logger.info(f"Running bam2bw (event={event}, mode={mode})")
-    logger.info(f"BAM:   {bam_path}")
-    logger.info(f"FASTA: {fasta_path if fasta_path is not None else '(not needed)'}")
-    if event == EVENT_TN5:
-        logger.info(
-            f"Tn5 shifts: forward {forward_shift:+d} on the start, "
-            f"reverse {reverse_shift:+d} on the exclusive end"
-        )
-
-    if chrom_sizes_path is not None:
-        chrom_sizes = get_chrom_sizes_from_file(chrom_sizes_path)
-    else:
-        logger.info("Inferring chromosome sizes from BAM header")
+    if chrom_sizes_path is None:
         with pysam.AlignmentFile(bam_path, "rb") as bam:
             chrom_sizes = get_chrom_sizes_from_bam(bam)
-
-    # Build the (chrom, start, end) work list.
-    if bed_path is not None:
-        logger.info(f"Regions: {bed_path}")
-        bed_df = _load_regions(bed_path)
-        bed_df = bed_df[bed_df["chrom"].isin(chrom_sizes)].reset_index(drop=True)
-        regions: list[tuple[str, int, int]] = [
-            (str(c), int(s), min(int(e), chrom_sizes[c]))
-            for c, s, e in zip(
-                bed_df["chrom"], bed_df["start"], bed_df["end"], strict=True
-            )
-        ]
-        logger.info(
-            f"  {len(regions)} interval(s) on "
-            f"{bed_df['chrom'].nunique()} chromosome(s)"
-        )
     else:
-        logger.info("No BED supplied; using whole genome")
-        regions = [(c, 0, chrom_sizes[c]) for c in chrom_sizes]
+        chrom_sizes = get_chrom_sizes_from_file(chrom_sizes_path)
 
-    # Sort to satisfy pyBigWig's requirement that entries are added in
-    # (chrom, start, end) order. We follow the chromosome order in the BAM
-    # header, which is what pyBigWig will use for the header itself.
-    chrom_order = {c: i for i, c in enumerate(chrom_sizes)}
-    regions.sort(key=lambda r: (chrom_order[r[0]], r[1], r[2]))
-
+    header = list(chrom_sizes.items())
+    if bed_path is None:
+        regions = [(chrom, 0, size) for chrom, size in header]
+    else:
+        order = {chrom: i for i, chrom in enumerate(chrom_sizes)}
+        regions = [
+            (str(c), max(0, int(s)), min(int(e), chrom_sizes[c]))
+            for c, s, e in _load_regions(bed_path).itertuples(index=False, name=None)
+            if c in chrom_sizes and s < chrom_sizes[c] and e > 0
+        ]
+        regions.sort(key=lambda r: (order[r[0]], r[1]))
     batches = _batch_regions(regions, threads)
-    logger.info(
-        f"Processing {len(regions)} region(s) in {len(batches)} batch(es) "
-        f"with {threads} worker(s)"
-    )
-
-    os.makedirs(out_dir, exist_ok=True)
-
-    results: dict[tuple[str, int, int], np.ndarray] = {}
     jobs = [
         partial(
             _signal_for_batch,
-            bam_path=bam_path,
-            fasta_path=fasta_path,
-            regions=batch,
-            mode=mode,
-            min_mapq=min_mapq,
-            min_baseq=min_baseq,
-            extend_size=extend_size,
-            min_coverage=min_coverage,
-            event=event,
-            forward_shift=forward_shift,
-            reverse_shift=reverse_shift,
+            bam_path,
+            fasta_path,
+            batch,
+            min_baseq,
+            extend_size,
+            event,
+            DEFAULT_FORWARD_SHIFT if forward_shift is None else forward_shift,
+            DEFAULT_REVERSE_SHIFT if reverse_shift is None else reverse_shift,
         )
         for batch in batches
     ]
-    for batch_result in run_jobs(jobs, threads):
-        for chrom, start, end, signal in batch_result:
-            results[(chrom, start, end)] = signal
-
-    norm_factor = 1.0
-    if mode == "count":
-        total = int(sum(int(s.sum()) for s in results.values()))
-        what = "Tn5 cut site(s)" if event == EVENT_TN5 else "deamination event(s)"
-        logger.info(f"  total {what}: {total}")
-        if normalize:
-            norm_factor = scale_factor / total if total > 0 else 0.0
-            logger.info(
-                f"  normalizing by {total} -> scale_factor {scale_factor:g} "
-                f"(factor {norm_factor:g})"
-            )
-    else:
-        if normalize:
-            logger.warning("  --normalize is ignored in ratio mode")
-        nonzero = int(sum(int(np.count_nonzero(s)) for s in results.values()))
-        logger.info(f"  total position(s) with non-zero ratio: {nonzero}")
-
-    logger.info(f"Writing {output_path}")
-    with pyBigWig.open(output_path, "w") as bw:
-        bw.addHeader(list(chrom_sizes.items()))
-        for chrom, start, end in regions:
-            signal = results[(chrom, start, end)]
-            nonzero_idx = np.nonzero(signal)[0]
-            if len(nonzero_idx) == 0:
-                continue
-            values = signal[nonzero_idx].astype(float)
-            if norm_factor != 1.0:
-                values = values * norm_factor
-            bw.addEntries(
-                chrom,
-                (nonzero_idx + start).tolist(),
-                values=values.tolist(),
-                span=1,
-            )
-
-    logger.info("Done")
+    logger.info(
+        "Processing %d regions in %d batches for %s", len(regions), len(batches), event
+    )
+    names = (
+        {"count": f"{out_name}.bw"}
+        if event == EVENT_TN5
+        else {kind: f"{out_name}.{kind}.bw" for kind in ("count", "ratio", "coverage")}
+    )
+    os.makedirs(out_dir, exist_ok=True)
+    # Only publish completed files. A worker or input failure must leave a
+    # previous run intact, even when earlier batches have already been written.
+    with TemporaryDirectory(dir=out_dir, prefix=".bam2bw-") as tmp:
+        with ExitStack() as stack:
+            tracks = {}
+            for key in names:
+                bw = stack.enter_context(
+                    pyBigWig.open(os.path.join(tmp, key + ".bw"), "w")
+                )
+                bw.addHeader(header)
+                tracks[key] = bw
+            for batch_result in run_jobs(jobs, threads):
+                for signal in batch_result:
+                    _write_signal(tracks, signal)
+        for key, name in names.items():
+            path = os.path.join(out_dir, name)
+            os.replace(os.path.join(tmp, key + ".bw"), path)
+            logger.info("Wrote %s", path)

@@ -287,7 +287,10 @@ Missing metadata in older reports is shown as “Not recorded”, never inferred
 
 ## Choosing parameters
 
-**`--min_mapq` / `--min_baseq`** — Keep these consistent with the values used in `bam2bw` / `bam2fragment` so the QC reflects the data your downstream analysis actually sees. Defaults of 20 correspond to ~99% accuracy.
+**`--min_mapq` / `--min_baseq`** — To match unfiltered `bam2bw` edit tracks,
+use the same BAM and minimum base quality, and set `qc --min_mapq 0`.
+For a MAPQ cutoff, pre-filter and index a common input BAM. Use whole-genome
+tracks and full QC sampling when comparing totals.
 
 **`--tss_flank`** — 2000 bp (default) is the ENCODE window. Changing it changes the background, since that is defined relative to the window edges, so a score computed with a different flank is not comparable to a published one.
 

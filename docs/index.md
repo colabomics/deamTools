@@ -49,8 +49,8 @@ tracks, per-fragment tables, or QC metrics — at single-base resolution.
 
 - **Deamination-aware alignment** of heavily converted reads, with original sequences
   and chromosome names restored in a standard sorted BAM.
-- **Per-base editing tracks** (BigWig) as raw counts or conversion ratios, with optional
-  signal extension and region restriction.
+- **Per-base editing tracks** (BigWig) for raw edit counts, editable coverage and ratios in
+  a single pass, with optional region restriction.
 - **Per-fragment tables** capturing single-molecule edit patterns, with cell-barcode
   support for single-cell data.
 - **Quality control** in a self-contained HTML report: editing rate, per-fragment edit-rate
@@ -67,7 +67,7 @@ DeamTools is organised as a set of subcommands, run as `deamtools <command>`:
 |---|---|
 | [`index`](usage/index.md) | Build the deamination-aware reference index (FASTA `.fai` + converted BWA index). |
 | [`align`](usage/align.md) | Align deaminated reads (bwa-meth-style) to the indexed reference, producing a sorted BAM. |
-| [`bam2bw`](usage/bam2bw.md) | Convert a BAM to a per-base BigWig of editing counts or conversion ratios. |
+| [`bam2bw`](usage/bam2bw.md) | Write edit counts, coverage and ratios together or a Tn5 cut track. |
 | [`bam2fragment`](usage/bam2fragment.md) | Convert a BAM to a per-fragment editing-signal table (bulk or single-cell). |
 | [`qc`](usage/qc.md) | Quality-control metrics — including the deaminase sequence-motif logo — in a self-contained HTML report. |
 | [`match`](usage/match.md) | Scan regions for TF motif matches (motifmatchpy) and write a BED of binding sites. |
@@ -77,7 +77,7 @@ DeamTools is organised as a set of subcommands, run as `deamtools <command>`:
 ## Workflow
 
 ```
-FASTQ ─▶ index ─▶ align ─▶ BAM ─┬─▶ bam2bw ──────▶ BigWig track
+FASTQ ─▶ index ─▶ align ─▶ BAM ─┬─▶ bam2bw ──────▶ BigWig tracks
                                 ├─▶ bam2fragment ─▶ fragment table
                                 └─▶ qc ──────────▶ JSON + HTML report (+ motif logo)
 ```
@@ -95,7 +95,7 @@ deamtools align --fasta genome.fa \
     --read1 sample_R1.fq.gz --read2 sample_R2.fq.gz \
     --out_dir results --out_name sample
 
-# 3. Per-base editing track -> results/sample.bw
+# 3. Edit tracks -> results/sample.{count,coverage,ratio}.bw
 deamtools bam2bw --bam results/sample.bam --fasta genome.fa \
     --out_dir results --out_name sample
 
@@ -114,7 +114,7 @@ See each [command page](usage/index.md) for the full option list.
 | FASTA (`.fa` + `.fai`) | all | Reference genome. |
 | FASTQ (`.fq[.gz]`) | `align` | Raw sequencing reads. |
 | BAM (`.bam` + `.bai`) | most | Coordinate-sorted aligned reads. |
-| BigWig (`.bw`) | `bam2bw` | Per-base editing signal. |
+| BigWig (`.bw`) | `bam2bw` | Edit counts, C/G coverage and ratios, or Tn5 counts. |
 | BED | `bam2bw`, `qc` | Regions / TSS to restrict analysis to. |
 
 ## Getting started

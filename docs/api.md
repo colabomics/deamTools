@@ -63,25 +63,25 @@ run_bam2bw(
     out_name: str,
     chrom_sizes_path: str | None = None,
     bed_path: str | None = None,
-    min_mapq: int = 20,
+    *,
     min_baseq: int = 20,
     extend_size: int = 0,
     threads: int = 1,
-    mode: str = "count",
-    min_coverage: int = 10,
-    normalize: bool = False,
-    scale_factor: float = 1_000_000,
     event: str = "edit",   # or "tn5" for Tn5 insertion sites
     forward_shift: int | None = None,   # tn5: default +4
     reverse_shift: int | None = None,   # tn5: default -5 (on the exclusive end)
 ) -> None
 ```
 
-Write a per-base BigWig of deamination signal to `<out_dir>/<out_name>.bw`. `mode="count"` writes raw edit counts (strand-agnostic `C→T` or `G→A`) and honours `extend_size`; `mode="ratio"` writes `edits / total_ACGT_coverage`, masking positions below `min_coverage` to 0. In count mode, `normalize=True` scales every value by `scale_factor / total` so the track sums to `scale_factor` (reads/counts-per-million); ignored in ratio mode.
+For `event="edit"`, write `<out_name>.count.bw`, `<out_name>.ratio.bw` and
+`<out_name>.coverage.bw` under `out_dir`. Count and coverage share all filters
+and fragment merging. A positive depth at a reference C/G site produces
+an entry in each file, including explicit zero counts and ratios. Use raw
+counts and handle normalization and coverage thresholds downstream.
 
-Both numerator and denominator are counted **per fragment**: the mates of a pair are merged first, so a reference position both mates cover contributes once rather than twice, and the higher base quality settles a disagreement. They are computed in the same pass over the same fragments and both honour `min_mapq`.
-
-`fasta_path` may be `None` with `event="tn5"`. `event="tn5"` counts Tn5 insertion sites instead: each passing read's 5′ end, shifted +4 (forward) / −5 from the exclusive end (reverse), so a paired-end fragment contributes both ends and a single-end read its start. Count mode only.
+For `event="tn5"`, pass `fasta_path=None`. The single `<out_name>.bw` contains
+shifted cut counts per read. Only Tn5 supports extension. Both events include
+all MAPQ values. See [bam2bw](usage/bam2bw.md) for the migration guide.
 
 ## `deamtools.preprocessing.bam2fragment`
 

@@ -231,42 +231,18 @@ def _add_align_parser(subparsers: argparse._SubParsersAction) -> None:
 def _add_bam2bw_parser(subparsers: argparse._SubParsersAction) -> None:
     parser = subparsers.add_parser(
         "bam2bw",
-        help=(
-            "Convert a coordinate-sorted BAM file to a BigWig track of "
-            "per-base C-to-T deamination counts or ratios."
-        ),
+        help="Write matched edit count, ratio and coverage tracks or Tn5 cuts.",
         description=(
-            "Convert aligned reads in BAM format to BigWig format by quantifying\n"
-            "cytosine deamination (C-to-T editing) events at single-base resolution.\n"
-            "\n"
-            "For each read, the tool scans reference cytosine positions covered by the\n"
-            "read and records positions where a C-to-U/T conversion is observed.\n"
-            "The resulting per-base editing counts are written to a BigWig file suitable\n"
-            "for genome-browser visualisation or downstream signal analysis."
+            "Write three BigWigs at covered reference C/G positions in one pass.\n"
+            "Count C->T and G->A per merged fragment, regardless of read orientation.\n"
+            "Ratio is count / coverage at every positive depth, including depth 1.\n"
+            "Both events accept all MAPQ values and exclude unmapped, duplicate,\n"
+            "QC-failed, secondary and supplementary records."
         ),
         epilog=(
             "examples:\n"
-            "  # Whole-genome run with default quality thresholds\n"
-            "  deamtools bam2bw --bam sample.bam --fasta hg38.fa \\\n"
-            "      --out_dir results --out_name sample\n"
-            "\n"
-            "  # Region-restricted run with stricter quality filters and 4 workers\n"
-            "  deamtools bam2bw --bam sample.bam --fasta hg38.fa \\\n"
-            "      --regions peaks.bed --min_mapq 30 --min_baseq 30 \\\n"
-            "      --threads 4 --out_dir results --out_name sample_peaks\n"
-            "\n"
-            "  # Tn5 insertion sites instead of edits (ATAC-style cut track)\n"
-            "  deamtools bam2bw --bam sample.bam --event tn5 \\\n"
-            "      --out_dir results --out_name sample_tn5\n"
-            "\n"
-            "  # Extend each editing site by 50 bp in both directions\n"
-            "  deamtools bam2bw --bam sample.bam --fasta hg38.fa \\\n"
-            "      --extend_size 50 --out_dir results --out_name sample_extended\n"
-            "\n"
-            "notes:\n"
-            "  * The BAM file must be coordinate-sorted and indexed (.bai).\n"
-            "  * The FASTA file must be indexed with 'samtools faidx' (.fai).\n"
-            "  * Output parent directories are created automatically if they do not exist."
+            "  deamtools bam2bw --bam sample.bam --fasta hg38.fa --out_dir results --out_name sample\n"
+            "  deamtools bam2bw --bam sample.bam --event tn5 --out_dir results --out_name cuts"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
@@ -298,8 +274,8 @@ def _add_bam2bw_parser(subparsers: argparse._SubParsersAction) -> None:
         required=True,
         metavar="NAME",
         help=(
-            "Base name (without extension) for the output BigWig; writes "
-            "<out_dir>/<out_name>.bw."
+            "Output prefix. Edit writes NAME.count.bw, NAME.ratio.bw and "
+            "NAME.coverage.bw. Tn5 writes NAME.bw."
         ),
     )
 
@@ -327,12 +303,8 @@ def _add_bam2bw_parser(subparsers: argparse._SubParsersAction) -> None:
         default="edit",
         choices=["edit", "tn5"],
         help=(
-            "What the track counts. 'edit' (default): deamination events, any "
-            "C->T or G->A reference mismatch, per fragment. 'tn5': Tn5 insertion "
-            "sites -- the 5' end of every read, shifted +4 bp (forward) / -5 bp "
-            "(reverse) onto the centre of the 9-bp duplication, so a paired-end "
-            "fragment contributes both ends and a single-end read its start. "
-            "'tn5' works with --mode count only."
+            "edit (default): raw edits, edit fraction and effective fragment coverage at "
+            "C/G sites. tn5: shifted 5-prime end counts per passing read, without mate merging."
         ),
     )
     parser.add_argument(
@@ -359,73 +331,21 @@ def _add_bam2bw_parser(subparsers: argparse._SubParsersAction) -> None:
         ),
     )
     parser.add_argument(
-        "--mode",
-        default="count",
-        choices=["count", "ratio"],
-        metavar="MODE",
-        help=(
-            "Signal to write to BigWig. 'count' (default) writes the raw number "
-            "of deamination events at each base (any C->T or G->A reference "
-            "mismatch). 'ratio' writes edit_count / total_coverage at each base, "
-            "where total_coverage is the sum of ACGT read coverage and positions "
-            "below --min_coverage are reported as 0."
-        ),
-    )
-    parser.add_argument(
         "--extend_size",
         type=int,
         default=0,
         metavar="INT",
-        help=(
-            "Symmetrically extend each detected editing site by INT base pairs "
-            "before writing to BigWig. Only applied in --mode count; ignored in "
-            "--mode ratio. Default: %(default)s (no extension)."
-        ),
-    )
-    parser.add_argument(
-        "--min_coverage",
-        type=int,
-        default=10,
-        metavar="INT",
-        help=(
-            "Minimum total ACGT coverage required to report a non-zero ratio in "
-            "--mode ratio. Positions below this threshold are written as 0. "
-            "Ignored in --mode count. Default: %(default)s."
-        ),
-    )
-    parser.add_argument(
-        "--normalize",
-        action="store_true",
-        help=(
-            "Apply reads-per-million-style normalization in --mode count: scale "
-            "every value by scale_factor / (genome-wide total count), so the "
-            "track sums to --scale_factor. Ignored in --mode ratio."
-        ),
-    )
-    parser.add_argument(
-        "--scale_factor",
-        type=float,
-        default=1_000_000.0,
-        metavar="FLOAT",
-        help=(
-            "Target total for --normalize (1e6 = per-million). " "Default: %(default)s."
-        ),
-    )
-
-    # Quality filters
-    parser.add_argument(
-        "--min_mapq",
-        type=int,
-        default=20,
-        metavar="INT",
-        help="Minimum read mapping quality to include. Default: %(default)s.",
+        help="Tn5 only: extend each shifted cut this many bp on each side. Default: 0.",
     )
     parser.add_argument(
         "--min_baseq",
         type=int,
         default=20,
         metavar="INT",
-        help="Minimum base quality at a position to count an editing event. Default: %(default)s.",
+        help=(
+            "Minimum base quality for both edits and editable fragment coverage. "
+            "Ignored for Tn5. Default: %(default)s."
+        ),
     )
 
     # Performance
@@ -889,7 +809,7 @@ def _add_footprint_parser(subparsers: argparse._SubParsersAction) -> None:
         ),
         epilog=(
             "examples:\n"
-            "  deamtools footprint --bigwig sample.bw --regions mpbs.bed \\\n"
+            "  deamtools footprint --bigwig sample.count.bw --regions mpbs.bed \\\n"
             "      --out_dir results --out_name footprints\n"
             "\n"
             "notes:\n"
@@ -1006,11 +926,11 @@ def _add_seq2edit_train_parser(subparsers: argparse._SubParsersAction) -> None:
         epilog=(
             "examples:\n"
             "  # Train on naked-DNA editing signal over a set of regions\n"
-            "  deamtools seq2edit train --fasta hg38.fa --bigwig naked.bw \\\n"
+            "  deamtools seq2edit train --fasta hg38.fa --bigwig naked.count.bw \\\n"
             "      --train_regions regions.bed --out_dir models --out_name bias\n"
             "\n"
             "  # Explicit validation regions, larger windows, fewer epochs\n"
-            "  deamtools seq2edit train --fasta hg38.fa --bigwig naked.bw \\\n"
+            "  deamtools seq2edit train --fasta hg38.fa --bigwig naked.count.bw \\\n"
             "      --train_regions train.bed --valid_regions valid.bed \\\n"
             "      --seq_len 128 --epochs 50 --out_dir models --out_name bias\n"
             "\n"
@@ -1197,6 +1117,12 @@ def _run_bam2bw(args: argparse.Namespace) -> int:
             file=sys.stderr,
         )
         return 2
+    if args.extend_size < 0 or (args.event == "edit" and args.extend_size):
+        print(
+            "deamtools bam2bw: error: --extend_size must be non-negative and is only available for --event tn5",
+            file=sys.stderr,
+        )
+        return 2
     _log_invocation(args)
     run_bam2bw(
         bam_path=args.bam,
@@ -1205,14 +1131,9 @@ def _run_bam2bw(args: argparse.Namespace) -> int:
         out_name=args.out_name,
         chrom_sizes_path=args.chrom_sizes,
         bed_path=args.regions,
-        min_mapq=args.min_mapq,
         min_baseq=args.min_baseq,
         extend_size=args.extend_size,
         threads=args.threads,
-        mode=args.mode,
-        min_coverage=args.min_coverage,
-        normalize=args.normalize,
-        scale_factor=args.scale_factor,
         event=args.event,
         forward_shift=args.forward_shift,
         reverse_shift=args.reverse_shift,

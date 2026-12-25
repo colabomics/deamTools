@@ -133,25 +133,46 @@ def test_qc_is_identical_with_worker_processes(dataset, tmp_path):
 
 
 def test_bam2bw_is_identical_with_worker_processes(dataset, tmp_path):
-    tracks = []
+    outputs = []
     for workers in (1, 3):
-        out = str(tmp_path / f"w{workers}")
+        folder = tmp_path / f"w{workers}"
         run_bam2bw(
             dataset["bam"],
             dataset["fasta"],
-            out,
+            str(folder),
             "t",
-            min_mapq=0,
             min_baseq=0,
             threads=workers,
         )
-        with pyBigWig.open(os.path.join(out, "t.bw")) as bw:
-            # Bases without an entry come back as NaN; NaN != NaN, so compare
-            # with equal_nan rather than list equality.
-            tracks.append({c: np.array(bw.values(c, 0, LENGTH)) for c in CHROMS})
-    for c in CHROMS:
-        assert np.array_equal(tracks[0][c], tracks[1][c], equal_nan=True)
-    assert all(np.nansum(tracks[0][c]) > 0 for c in CHROMS)  # signal on every contig
+        tracks = {}
+        for track in ("count", "ratio", "coverage"):
+            with pyBigWig.open(str(folder / f"t.{track}.bw")) as bw:
+                tracks[track] = {c: np.array(bw.values(c, 0, LENGTH)) for c in CHROMS}
+        outputs.append(tracks)
+    for chrom in CHROMS:
+        for track in outputs[0]:
+            np.testing.assert_array_equal(
+                outputs[0][track][chrom], outputs[1][track][chrom]
+            )
+        count, ratio, depth = (
+            outputs[0][t][chrom] for t in ("count", "ratio", "coverage")
+        )
+        assert np.nansum(count) > 0
+        np.testing.assert_allclose(ratio, count / depth, equal_nan=True)
+    metrics = run_qc(
+        dataset["bam"],
+        dataset["fasta"],
+        str(tmp_path / "qc"),
+        "qc",
+        min_mapq=0,
+        min_baseq=0,
+        plot=False,
+    )
+    for key, field in (("count", "total_edits"), ("coverage", "total_opportunities")):
+        assert (
+            sum(np.nansum(a) for a in outputs[0][key].values())
+            == metrics["editing"][field]
+        )
 
 
 def test_bam2bw_tn5_is_identical_with_worker_processes(dataset, tmp_path):
@@ -163,7 +184,6 @@ def test_bam2bw_tn5_is_identical_with_worker_processes(dataset, tmp_path):
             dataset["fasta"],
             out,
             "t",
-            min_mapq=0,
             threads=workers,
             event="tn5",
         )
@@ -245,3 +265,27 @@ class TestUnimportableMain:
 
         # Under pytest __main__ is a real file (or a -m module), so no fallback.
         assert parallel._workers_can_start()
+
+
+def test_pool_does_not_submit_all_batches_up_front(monkeypatch):
+    from concurrent.futures import Future
+    from contextlib import nullcontext
+    from unittest.mock import Mock
+
+    from deamtools.utils import parallel
+
+    def finished(job):
+        future = Future()
+        future.set_result(job())
+        return future
+
+    pool = Mock()
+    pool.submit.side_effect = finished
+    monkeypatch.setattr(
+        parallel, "ProcessPoolExecutor", lambda max_workers: nullcontext(pool)
+    )
+    monkeypatch.setattr(parallel, "_workers_can_start", lambda: True)
+    outputs = run_jobs([partial(int, i) for i in range(20)], 2)
+    assert next(outputs) == 0
+    assert pool.submit.call_count <= 4
+    assert list(outputs) == list(range(1, 20))

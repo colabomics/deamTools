@@ -112,13 +112,13 @@ checkpoint is rewritten whenever the validation loss improves.
 ```bash
 # Train on naked-DNA editing signal over a set of regions
 deamtools seq2edit train \
-    --fasta hg38.fa --bigwig naked.bw \
+    --fasta hg38.fa --bigwig naked.count.bw \
     --train_regions regions.bed \
     --out_dir models --out_name bias
 
 # Explicit validation regions, larger windows, fewer epochs, on GPU
 deamtools seq2edit train \
-    --fasta hg38.fa --bigwig naked.bw \
+    --fasta hg38.fa --bigwig naked.count.bw \
     --train_regions train.bed --valid_regions valid.bed \
     --seq_len 128 --epochs 50 --device cuda \
     --out_dir models --out_name bias

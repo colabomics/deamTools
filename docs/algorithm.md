@@ -133,7 +133,10 @@ Two strand conventions are used, depending on the command:
 | `bam2bw`, `qc` | **strand-agnostic** | any reference `C→T` **or** `G→A` mismatch, regardless of read orientation |
 | `bam2fragment` | **strand-agnostic, strand-resolved** | the same mismatches, reported in two separate columns so the edited strand is preserved |
 
-Reads flagged unmapped, duplicate, QC-fail, secondary, or supplementary are always excluded, then `min_mapq` is applied per read; `min_baseq` gates individual bases.
+Reads flagged as unmapped, duplicate, QC-failed, secondary or supplementary are excluded.
+`bam2bw` accepts every MAPQ, including zero. `qc` and `bam2fragment` retain
+their own mapping thresholds. The base-quality threshold applies to both
+the numerator and denominator of editing signals.
 
 ### Mates are merged before counting
 
@@ -172,9 +175,8 @@ shifted cut                   p+4
 Moving each read 4 bp inward from its 5′ base — `reference_start + 4` forward,
 `reference_end − 5` reverse, the usual **+4/−5 shift** — puts both reads of one
 insertion on the same base, `p+4`, the centre of the duplication. Both shifts are options — `--forward_shift` (default `+4`, added to the start) and `--reverse_shift` (default `−5`, added to the exclusive end) — so a different convention, a pre-shifted BAM (`0`/`0`), or raw 5′ ends (`0`/`−1`) are one flag away. No reference sequence is involved, so `--fasta` is optional in this mode. `min_baseq`
-does not apply (a cut has no base to be of poor quality); the flag filters,
-`min_mapq`, `extend_size` and `normalize` do. `--mode ratio` is edit-only and is
-rejected with `--event tn5`.
+does not apply to cuts. Tn5 uses read flags and optional symmetric extension.
+The track contains raw counts and accepts all mapping qualities.
 
 The geometry can be checked on real data by cross-correlating forward and reverse
 5′ bases: pairs from one insertion should sit at an offset of +8. On the Ultima
@@ -187,12 +189,12 @@ nothing) and not an extra non-genomic 5′ base (the first base's mismatch rate 
 
 ## Signal generation (`bam2bw`)
 
-For each region (whole chromosome or a merged BED interval) the reference is fetched once and reads are streamed via the BAM index.
-
-- **count mode** — a per-base count of edits. With `--extend_size E > 0`, each event is broadcast symmetrically into a window of width `2E + 1` (clipped to the region), so the value at a base is the number of events within `E` bp.
-- **ratio mode** — `edit_count / total_ACGT_coverage` at each base; positions whose total coverage is below `--min_coverage` are written as `0`. `--extend_size` is ignored in this mode.
-
-Both are per fragment. The denominator is counted in the same pass as the numerator, over the same merged fragments, so the two cannot disagree about which reads they saw — and it now honours `--min_mapq`. Before 2026-09-10 the denominator came from pysam's `count_coverage`, which applies no mapping-quality filter, so ratio mode was dividing edits from MAPQ-passing reads by coverage that included reads the numerator had excluded.
+For each merged fragment, count at most one passing A/C/G/T observation
+at each reference C or G. At a C, the T observations also contribute to the
+edit count. At a G, the A observations also contribute. Store raw counts,
+coverage and count divided by coverage at every covered editable position.
+The numerator can be zero. A position with no eligible observations is
+absent from all three tracks.
 
 BED intervals are merged before counting so a read spanning an overlap is not double-counted:
 
@@ -207,8 +209,16 @@ Deaminases have intrinsic flanking-sequence preferences (e.g. DddA strongly pref
 
 ## Parallelism and output
 
-`bam2bw` first groups its regions into **batches** of neighbouring intervals (about eight per worker, capped at 50 Mbp of reference each), and each batch opens the BAM once. Opening a BAM reads its whole index, so one open per region used to dominate peak runs: 57k HepG2 peaks meant 1.6–3.6 minutes of index loading alone. Each chromosome (or batch) is processed in its own **worker process** (`concurrent.futures.ProcessPoolExecutor`, via `deamtools.utils.run_jobs`); BAM and FASTA handles are opened independently per worker. Processes rather than threads because the per-read loops are pure Python, so a thread pool is serialised by the GIL — `qc --threads 12` on a 3.2 M-record BAM ran at 105% CPU as threads and runs about 6× faster as processes. Results are merged in submission order, not completion order, so the output is bit-for-bit identical whatever the worker count. With `--threads 1` everything runs in the calling process. For BigWig output, regions are sorted into `(chrom, start, end)` order — as required by `pyBigWig` — and only non-zero bases are written (sparse, `span=1`); the header lists every chromosome even if it has no signal.
+The output order follows the chromosome sizes file or BAM header and then
+the coordinate. Adjacent work is batched into at most 2 million reference
+bases per job, splitting long intervals as necessary. A Tn5 job reads enough
+additional context to preserve shifts and extension across internal splits.
+Each worker opens its own BAM and, for editing, FASTA. The parent streams
+batches into BigWig files in submission order. This also works serially.
 
-## Complexity
+## Memory use
 
-For *N* aligned reads of average length *L*, edit detection is O(*N* × *L*) per thread. `bam2bw` holds one float32 array per in-flight chromosome (≈ one float per base), so peak memory scales with the largest chromosomes times the number of threads.
+Each edit batch stores two integer arrays. Ratios are calculated in small
+chunks at write time. The process pool queues at most two jobs per worker
+ahead of the writer. Memory use depends on the batch size, worker count,
+pending mates and region metadata.

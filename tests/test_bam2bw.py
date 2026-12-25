@@ -1,6 +1,9 @@
 """Tests for deamtools.preprocessing.bam2bw."""
 
+from __future__ import annotations
+
 import os
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -12,7 +15,7 @@ from deamtools.preprocessing.bam2bw import (
     _MAX_BATCH_SPAN,
     _batch_regions,
     _signal_for_batch,
-    _signal_for_region,
+    _Window,
     run_bam2bw,
 )
 from deamtools.utils.regions import _load_regions
@@ -183,59 +186,39 @@ class TestLoadRegions:
 # ---------------------------------------------------------------------------
 
 
-def _run_count_region(
-    bam_path, fasta_file, regions, *, min_mapq, min_baseq, extend_size
+def _batch(
+    bam,
+    fasta,
+    windows,
+    *,
+    min_baseq=0,
+    extend_size=0,
+    event="edit",
+    forward_shift=4,
+    reverse_shift=-5,
 ):
-    """Stitch per-region count signal into a full-chromosome array.
+    return _signal_for_batch(
+        bam, fasta, windows, min_baseq, extend_size, event, forward_shift, reverse_shift
+    )
 
-    Lets the legacy tests in :class:`TestCountDeamination` keep asserting on
-    absolute reference positions even though :func:`_signal_for_region`
-    returns a per-region array.
-    """
-    if regions is None:
-        regions = [(0, len(REF_SEQ))]
-    out = [0.0] * len(REF_SEQ)
-    for start, end in regions:
-        _, _, _, sig = _signal_for_region(
-            bam_path=bam_path,
-            fasta_path=fasta_file,
-            chrom="chr1",
-            start=start,
-            end=end,
-            mode="count",
-            min_mapq=min_mapq,
-            min_baseq=min_baseq,
-            extend_size=extend_size,
-            min_coverage=0,
-        )
-        for i, v in enumerate(sig):
-            out[start + i] = float(v)
-    import numpy as _np
 
-    return _np.array(out, dtype=_np.float32)
+def _track(bam, fasta, kind, **kwargs):
+    out_dir = str(Path(bam).parent)
+    run_bam2bw(bam, fasta, out_dir, "track", **kwargs)
+    with pyBigWig.open(os.path.join(out_dir, f"track.{kind}.bw")) as bw:
+        return np.array(bw.values("chr1", 0, len(REF_SEQ)))
 
 
 class TestCountDeamination:
     """Unit tests for the per-region count signal."""
 
-    def _run(
-        self,
-        bam_path,
-        fasta_file,
-        *,
-        regions=None,
-        min_mapq=0,
-        min_baseq=0,
-        extend_size=0,
-    ):
-        return _run_count_region(
-            bam_path,
-            fasta_file,
-            regions,
-            min_mapq=min_mapq,
-            min_baseq=min_baseq,
-            extend_size=extend_size,
-        )
+    def _run(self, bam_path, fasta_file, *, regions=None, min_baseq=0):
+        regions = regions or [(0, len(REF_SEQ))]
+        windows = [_Window("chr1", start, end, start, end) for start, end in regions]
+        out = np.zeros(len(REF_SEQ))
+        for result in _batch(bam_path, fasta_file, windows, min_baseq=min_baseq):
+            out[result.window.start : result.window.end] = result.counts
+        return out
 
     # -- Deamination detection ------------------------------------------------
 
@@ -288,17 +271,11 @@ class TestCountDeamination:
 
     # -- Filtering ------------------------------------------------------------
 
-    def test_low_mapq_read_excluded(self, tmp_path, fasta_file):
+    def test_mapq_zero_included(self, tmp_path, fasta_file):
         bam = _write_bam(
-            str(tmp_path / "t.bam"), [_make_read("r1", "ATGTCGATCG", 0, 0, mapq=10)]
+            str(tmp_path / "t.bam"), [_make_read("r1", "ATGTCGATCG", 0, 0, mapq=0)]
         )
-        assert self._run(bam, fasta_file, min_mapq=20).sum() == 0.0
-
-    def test_mapq_at_threshold_included(self, tmp_path, fasta_file):
-        bam = _write_bam(
-            str(tmp_path / "t.bam"), [_make_read("r1", "ATGTCGATCG", 0, 0, mapq=20)]
-        )
-        assert self._run(bam, fasta_file, min_mapq=20).sum() == 1.0
+        assert self._run(bam, fasta_file).sum() == 1
 
     def test_low_baseq_position_excluded(self, tmp_path, fasta_file):
         # baseq=5 < min_baseq=20 → the C→T event at pos 1 is not counted
@@ -348,33 +325,6 @@ class TestCountDeamination:
         counts = self._run(bam, fasta_file, regions=[(5, 10)])
         assert counts.sum() == 0.0
 
-    # -- Signal extension -----------------------------------------------------
-
-    def test_extend_size_spreads_signal(self, tmp_path, fasta_file):
-        # Single C→T at pos 1; extend_size=2 → signal at positions 0,1,2,3
-        bam = _write_bam(
-            str(tmp_path / "t.bam"), [_make_read("r1", "ATGTCGATCG", 0, 0)]
-        )
-        counts = self._run(bam, fasta_file, extend_size=2)
-        assert counts[0] == 1.0
-        assert counts[1] == 1.0
-        assert counts[2] == 1.0
-        assert counts[3] == 1.0
-        assert counts[4] == 0.0
-
-    def test_extend_size_zero_unchanged(self, tmp_path, fasta_file):
-        bam = _write_bam(
-            str(tmp_path / "t.bam"), [_make_read("r1", "ATGTCGATCG", 0, 0)]
-        )
-        counts = self._run(bam, fasta_file, extend_size=0)
-        assert counts[1] == 1.0
-        assert counts.sum() == 1.0
-
-
-# ---------------------------------------------------------------------------
-# run_bam2bw (integration)
-# ---------------------------------------------------------------------------
-
 
 class TestRunBam2bw:
     """End-to-end tests that write a real BigWig and check its content."""
@@ -385,14 +335,13 @@ class TestRunBam2bw:
         bam = _write_bam(
             str(tmp_path / "t.bam"), [_make_read("r1", "ATGTCGATCG", 0, 0)]
         )
-        out = str(tmp_path / "out.bw")
+        out = str(tmp_path / "out.count.bw")
         run_bam2bw(
             bam_path=bam,
             fasta_path=fasta_file,
             out_dir=str(tmp_path),
             out_name="out",
             chrom_sizes_path=chrom_sizes_file,
-            min_mapq=0,
             min_baseq=0,
         )
 
@@ -403,66 +352,17 @@ class TestRunBam2bw:
             # No event at pos 0
             assert bw.stats("chr1", 0, 1, type="mean")[0] is None
 
-    def test_normalize_count_scales_by_total(
-        self, tmp_path, fasta_file, chrom_sizes_file
-    ):
-        # Read with C->T at pos 1 and pos 4 -> 2 edits genome-wide.
-        bam = _write_bam(
-            str(tmp_path / "t.bam"), [_make_read("r1", "ATGTTGATCG", 0, 0)]
-        )
-        out = str(tmp_path / "out.bw")
-        run_bam2bw(
-            bam_path=bam,
-            fasta_path=fasta_file,
-            out_dir=str(tmp_path),
-            out_name="out",
-            chrom_sizes_path=chrom_sizes_file,
-            min_mapq=0,
-            min_baseq=0,
-            normalize=True,
-            scale_factor=10.0,
-        )
-
-        with pyBigWig.open(out) as bw:
-            # raw count 1 -> 1 * scale_factor / total = 1 * 10 / 2 = 5.0
-            assert bw.stats("chr1", 1, 2, type="mean")[0] == pytest.approx(5.0)
-            assert bw.stats("chr1", 4, 5, type="mean")[0] == pytest.approx(5.0)
-
-    def test_normalize_ignored_in_ratio_mode(
-        self, tmp_path, fasta_file, chrom_sizes_file
-    ):
-        # 1 edit (T) + 1 ref C at pos 1 -> ratio 0.5; --normalize must not change it.
-        reads = [_make_read("r1", "ATGTCGATCG", 0, 0), _make_read("r2", REF_SEQ, 0, 0)]
-        bam = _write_bam(str(tmp_path / "t.bam"), reads)
-        out = str(tmp_path / "out.bw")
-        run_bam2bw(
-            bam_path=bam,
-            fasta_path=fasta_file,
-            out_dir=str(tmp_path),
-            out_name="out",
-            chrom_sizes_path=chrom_sizes_file,
-            min_mapq=0,
-            min_baseq=0,
-            mode="ratio",
-            min_coverage=0,
-            normalize=True,
-            scale_factor=10.0,
-        )
-        with pyBigWig.open(out) as bw:
-            assert bw.stats("chr1", 1, 2, type="mean")[0] == pytest.approx(0.5)
-
     def test_infer_chrom_sizes_from_bam(self, tmp_path, fasta_file):
         bam = _write_bam(
             str(tmp_path / "t.bam"), [_make_read("r1", "ATGTCGATCG", 0, 0)]
         )
-        out = str(tmp_path / "out.bw")
+        out = str(tmp_path / "out.count.bw")
         run_bam2bw(
             bam_path=bam,
             fasta_path=fasta_file,
             out_dir=str(tmp_path),
             out_name="out",
             chrom_sizes_path=None,
-            min_mapq=0,
             min_baseq=0,
         )
         assert os.path.exists(out)
@@ -474,7 +374,7 @@ class TestRunBam2bw:
         )
         bed = tmp_path / "r.bed"
         bed.write_text("chr1\t0\t3\n")
-        out = str(tmp_path / "out.bw")
+        out = str(tmp_path / "out.count.bw")
         run_bam2bw(
             bam_path=bam,
             fasta_path=fasta_file,
@@ -482,7 +382,6 @@ class TestRunBam2bw:
             out_name="out",
             chrom_sizes_path=chrom_sizes_file,
             bed_path=str(bed),
-            min_mapq=0,
             min_baseq=0,
         )
 
@@ -494,79 +393,37 @@ class TestRunBam2bw:
         self, tmp_path, fasta_file, chrom_sizes_file
     ):
         bam = _write_bam(str(tmp_path / "t.bam"), [_make_read("r1", REF_SEQ, 0, 0)])
-        out = str(tmp_path / "nested" / "dir" / "out.bw")
+        out = str(tmp_path / "nested" / "dir" / "out.count.bw")
         run_bam2bw(
             bam_path=bam,
             fasta_path=fasta_file,
             out_dir=str(tmp_path / "nested" / "dir"),
             out_name="out",
             chrom_sizes_path=chrom_sizes_file,
-            min_mapq=0,
             min_baseq=0,
         )
         assert os.path.exists(out)
 
-    def test_no_events_writes_empty_bigwig(
-        self, tmp_path, fasta_file, chrom_sizes_file
-    ):
-        # Read identical to reference → no deamination events
-        bam = _write_bam(str(tmp_path / "t.bam"), [_make_read("r1", REF_SEQ, 0, 0)])
-        out = str(tmp_path / "out.bw")
-        run_bam2bw(
-            bam_path=bam,
-            fasta_path=fasta_file,
-            out_dir=str(tmp_path),
-            out_name="out",
-            chrom_sizes_path=chrom_sizes_file,
-            min_mapq=0,
-            min_baseq=0,
+    def test_no_edits_stores_zeros_at_covered_cg(self, tmp_path, fasta_file):
+        bam = _write_bam(
+            str(tmp_path / "no-edits.bam"), [_make_read("r", REF_SEQ, 0, 0)]
         )
+        run_bam2bw(bam, fasta_file, str(tmp_path), "out")
+        assert sorted(p.name for p in tmp_path.glob("*.bw")) == [
+            "out.count.bw",
+            "out.coverage.bw",
+            "out.ratio.bw",
+        ]
+        for kind in ("count", "coverage", "ratio"):
+            with pyBigWig.open(str(tmp_path / f"out.{kind}.bw")) as bw:
+                assert bw.intervals("chr1") == tuple(
+                    (i, i + 1, float(kind == "coverage")) for i in (1, 2, 4, 5, 8, 9)
+                )
 
-        assert os.path.exists(out)
-        with pyBigWig.open(out) as bw:
-            assert bw.stats("chr1", 0, len(REF_SEQ), type="mean")[0] is None
 
-
-# ---------------------------------------------------------------------------
-# Ratio mode
-# ---------------------------------------------------------------------------
-
-
-class TestRatioMode:
-    """Tests for --mode ratio: edit_count / total ACGT coverage.
-
-    Mirrors the ACCESS-ATAC reference algorithm: the denominator is the
-    sum of ACGT read counts at each position (not only "informative"
-    bases), and positions below ``--min_coverage`` are masked to 0.
-    """
-
-    def _run(self, bam_path, fasta_file, *, extend_size=0, min_coverage=0):
-        _, _, _, signal = _signal_for_region(
-            bam_path=bam_path,
-            fasta_path=fasta_file,
-            chrom="chr1",
-            start=0,
-            end=len(REF_SEQ),
-            mode="ratio",
-            min_mapq=0,
-            min_baseq=0,
-            extend_size=extend_size,
-            min_coverage=min_coverage,
-        )
-        return signal
-
-    def test_invalid_mode_raises(self, tmp_path, fasta_file):
-        bam = _write_bam(str(tmp_path / "t.bam"), [_make_read("r1", REF_SEQ, 0, 0)])
-        with pytest.raises(ValueError, match="mode"):
-            run_bam2bw(
-                bam_path=bam,
-                fasta_path=fasta_file,
-                out_dir=str(tmp_path),
-                out_name="out",
-                min_mapq=0,
-                min_baseq=0,
-                mode="bogus",
-            )
+class TestRatios:
+    def _run(self, bam_path, fasta_file):
+        return _track(bam_path, fasta_file, "ratio")
 
     def test_ratio_three_quarters_at_C(self, tmp_path, fasta_file):
         # Reference C at pos 1: 3 reads with T (events), 1 read with C.
@@ -598,7 +455,8 @@ class TestRatioMode:
     def test_ratio_zero_when_no_edits(self, tmp_path, fasta_file):
         bam = _write_bam(str(tmp_path / "t.bam"), [_make_read("r1", REF_SEQ, 0, 0)])
         ratio = self._run(bam, fasta_file)
-        assert (ratio == 0.0).all()
+        assert np.all(ratio[[1, 2, 4, 5, 8, 9]] == 0)
+        assert np.isnan(ratio[[0, 3, 6, 7]]).all()
 
     def test_ratio_reverse_strand_strand_agnostic(self, tmp_path, fasta_file):
         # Reverse-strand reads at ref G (pos 2). Two reads with A at ref pos 2
@@ -614,59 +472,25 @@ class TestRatioMode:
         ratio = self._run(bam, fasta_file)
         assert ratio[2] == pytest.approx(2.0 / 3.0)
 
-    def test_ratio_extend_size_ignored(self, tmp_path, fasta_file):
-        # Per the reference algorithm, --extend_size only applies to count
-        # mode. With a single C->T at pos 1 and extend_size=2, the ratio
-        # mode signal must still be non-zero only at pos 1 (the editing site).
-        bam = _write_bam(
-            str(tmp_path / "t.bam"), [_make_read("r1", "ATGTCGATCG", 0, 0)]
-        )
-        ratio = self._run(bam, fasta_file, extend_size=2)
-        assert ratio[1] == pytest.approx(1.0)
-        # Neighbouring bases stay at zero -- no convolution / extension.
-        assert ratio[0] == 0.0
-        assert ratio[2] == 0.0
-        assert ratio[3] == 0.0
-
-    def test_min_coverage_threshold_masks_low_coverage_positions(
-        self, tmp_path, fasta_file
-    ):
-        # 3 reads, all with C->T at pos 1. Total coverage = 3.
-        reads = [_make_read(f"r{i}", "ATGTCGATCG", 0, 0) for i in range(3)]
-        bam = _write_bam(str(tmp_path / "t.bam"), reads)
-        # Coverage threshold above actual coverage -> ratio masked to 0.
-        ratio_masked = self._run(bam, fasta_file, min_coverage=10)
-        assert ratio_masked[1] == 0.0
-        # Coverage threshold at or below actual coverage -> ratio reported.
-        ratio_kept = self._run(bam, fasta_file, min_coverage=3)
-        assert ratio_kept[1] == pytest.approx(1.0)
-
-    def test_ratio_bigwig_round_trip(self, tmp_path, fasta_file, chrom_sizes_file):
+    def test_per_site_count_and_depth(self, tmp_path, fasta_file):
         reads = [
-            _make_read("r1", "ATGTCGATCG", 0, 0),  # T at C (event)
-            _make_read("r2", "ATGTCGATCG", 0, 0),  # T at C (event)
-            _make_read("r3", REF_SEQ, 0, 0),  # C at C (coverage only)
+            _make_read("one", "ATAT", 0, 0, mapq=0),
+            _make_read("two", "ACGT", 0, 0, is_reverse=True),
+            _make_read("three", "ATNN", 0, 0),
+            _make_read("four", "TG", 0, 4, baseq=19),
+            _make_read("five", "CG", 0, 8, baseq=20),
         ]
-        bam = _write_bam(str(tmp_path / "t.bam"), reads)
-        out = str(tmp_path / "ratio.bw")
-        run_bam2bw(
-            bam_path=bam,
-            fasta_path=fasta_file,
-            out_dir=str(tmp_path),
-            out_name="ratio",
-            chrom_sizes_path=chrom_sizes_file,
-            min_mapq=0,
-            min_baseq=0,
-            mode="ratio",
-            min_coverage=0,
-        )
-        with pyBigWig.open(out) as bw:
-            assert bw.stats("chr1", 1, 2, type="mean")[0] == pytest.approx(2.0 / 3.0)
-
-
-# ---------------------------------------------------------------------------
-# Fragment merging (paired-end)
-# ---------------------------------------------------------------------------
+        bam = _write_bam(str(tmp_path / "mixed.bam"), reads)
+        run_bam2bw(bam, fasta_file, str(tmp_path), "x")
+        for kind, expected in {
+            "coverage": [3, 2, 1, 1],
+            "count": [2, 1, 0, 0],
+            "ratio": [2 / 3, 1 / 2, 0, 0],
+        }.items():
+            with pyBigWig.open(str(tmp_path / f"x.{kind}.bw")) as bw:
+                values = np.array(bw.values("chr1", 0, 10))
+                assert np.flatnonzero(np.isfinite(values)).tolist() == [1, 2, 8, 9]
+                np.testing.assert_allclose(values[[1, 2, 8, 9]], expected)
 
 
 def _make_pair(name, seq1, seq2, pos1=0, pos2=0, mapq=30, baseq=40):
@@ -701,20 +525,8 @@ class TestFragmentMerging:
 
     EDITED = "ATGTCGATCG"  # C->T at pos 1
 
-    def _signal(self, bam_path, fasta_file, *, mode="count", min_mapq=0):
-        _, _, _, signal = _signal_for_region(
-            bam_path=bam_path,
-            fasta_path=fasta_file,
-            chrom="chr1",
-            start=0,
-            end=len(REF_SEQ),
-            mode=mode,
-            min_mapq=min_mapq,
-            min_baseq=0,
-            extend_size=0,
-            min_coverage=0,
-        )
-        return signal
+    def _signal(self, bam_path, fasta_file):
+        return _track(bam_path, fasta_file, "count")
 
     def test_overlapping_mates_count_one_event(self, tmp_path, fasta_file):
         bam = _write_bam(
@@ -731,28 +543,6 @@ class TestFragmentMerging:
         assert signal[1] == pytest.approx(1.0)
         assert signal[5] == pytest.approx(1.0)
 
-    def test_extend_size_broadcasts_the_merged_event_once(self, tmp_path, fasta_file):
-        bam = _write_bam(
-            str(tmp_path / "p.bam"), _make_pair("frag", self.EDITED, self.EDITED)
-        )
-        _, _, _, signal = _signal_for_region(
-            bam_path=bam,
-            fasta_path=fasta_file,
-            chrom="chr1",
-            start=0,
-            end=len(REF_SEQ),
-            mode="count",
-            min_mapq=0,
-            min_baseq=0,
-            extend_size=1,
-            min_coverage=0,
-        )
-        # One event spread over pos 0-2, at height 1 rather than 2.
-        assert signal[0] == pytest.approx(1.0)
-        assert signal[1] == pytest.approx(1.0)
-        assert signal[2] == pytest.approx(1.0)
-        assert signal[3] == 0.0
-
     def test_ratio_denominator_is_also_per_fragment(self, tmp_path, fasta_file):
         # One edited fragment (two overlapping mates) plus one unedited single
         # read. Per record that was 2 edits over 3 reads = 0.667; per fragment
@@ -760,27 +550,37 @@ class TestFragmentMerging:
         reads = _make_pair("frag", self.EDITED, self.EDITED)
         reads.append(_make_read("solo", REF_SEQ, 0, 0))
         bam = _write_bam(str(tmp_path / "p.bam"), reads)
-        assert self._signal(bam, fasta_file, mode="ratio")[1] == pytest.approx(0.5)
+        assert _track(bam, fasta_file, "ratio")[1] == pytest.approx(0.5)
 
-    def test_ratio_denominator_honours_min_mapq(self, tmp_path, fasta_file):
-        # The old denominator came from count_coverage, which applies no MAPQ
-        # filter, so this low-MAPQ read used to dilute the ratio to 0.5 while
-        # being excluded from the numerator.
+    def test_mapq_zero_in_denominator(self, tmp_path, fasta_file):
         reads = [
-            _make_read("keep", self.EDITED, 0, 0, mapq=30),
-            _make_read("drop", REF_SEQ, 0, 0, mapq=0),
+            _make_read("edited", self.EDITED, 0, 0),
+            _make_read("match", REF_SEQ, 0, 0, mapq=0),
         ]
-        bam = _write_bam(str(tmp_path / "p.bam"), reads)
-        ratio = self._signal(bam, fasta_file, mode="ratio", min_mapq=20)
-        assert ratio[1] == pytest.approx(1.0)
+        bam = _write_bam(str(tmp_path / "mixed.bam"), reads)
+        assert _track(bam, fasta_file, "ratio")[1] == 0.5
 
     def test_orphaned_mate_still_counts(self, tmp_path, fasta_file):
-        # R2 fails --min_mapq, so R1's partner never arrives; R1 must still be
-        # counted rather than sitting in the buffer.
-        reads = _make_pair("frag", self.EDITED, self.EDITED)
-        reads[1].mapping_quality = 0
-        bam = _write_bam(str(tmp_path / "p.bam"), reads)
-        assert self._signal(bam, fasta_file, min_mapq=20)[1] == pytest.approx(1.0)
+        reads = _make_pair("frag", self.EDITED, REF_SEQ)
+        reads[1].is_qcfail = True
+        bam = _write_bam(str(tmp_path / "pair.bam"), reads)
+        assert _track(bam, fasta_file, "ratio")[1] == 1.0
+
+    @pytest.mark.parametrize(
+        ("quality", "expected"), [(40, None), (25, 1.0), (41, 0.0)]
+    )
+    def test_overlap_disagreements(self, tmp_path, fasta_file, quality, expected):
+        pair = _make_pair("frag", self.EDITED, REF_SEQ)
+        pair[1].query_qualities = [quality] * len(REF_SEQ)
+        bam = _write_bam(str(tmp_path / "pair.bam"), pair)
+        run_bam2bw(bam, fasta_file, str(tmp_path), "out")
+        for kind in ("count", "ratio", "coverage"):
+            with pyBigWig.open(str(tmp_path / f"out.{kind}.bw")) as bw:
+                val = bw.values("chr1", 1, 2)[0]
+                if expected is None:
+                    assert np.isnan(val)
+                else:
+                    assert val == (1 if kind == "coverage" else expected)
 
     def test_single_end_reads_are_unaffected(self, tmp_path, fasta_file):
         reads = [_make_read(f"r{i}", self.EDITED, 0, 0) for i in range(3)]
@@ -861,23 +661,18 @@ class TestTn5Cuts:
         start=0,
         end=None,
         extend_size=0,
-        min_mapq=0,
         min_baseq=0,
     ):
         bam = self._bam(tmp_path, reads)
-        _, _, _, signal = _signal_for_region(
-            bam_path=bam,
-            fasta_path=self._fasta(tmp_path),
-            chrom="chr1",
-            start=start,
-            end=self.LENGTH if end is None else end,
-            mode="count",
-            min_mapq=min_mapq,
+        end = self.LENGTH if end is None else end
+        signal = _batch(
+            bam,
+            None,
+            [_Window("chr1", start, end, start, end)],
             min_baseq=min_baseq,
             extend_size=extend_size,
-            min_coverage=0,
             event="tn5",
-        )
+        )[0].counts
         return {start + int(i): float(signal[i]) for i in np.nonzero(signal)[0]}
 
     def test_both_sides_of_one_insertion_land_on_the_same_base(self, tmp_path):
@@ -905,9 +700,9 @@ class TestTn5Cuts:
         reads = [
             self._read("lowq", 40, baseq=2),  # counted: cuts ignore base quality
             self._read("dup", 60, flags=0x400),  # duplicate: dropped
-            self._read("mapq", 80, mapq=5),  # below --min_mapq: dropped
+            self._read("mapq", 80, mapq=0),  # MAPQ does not filter cuts
         ]
-        assert self._cuts(tmp_path, reads, min_mapq=20, min_baseq=30) == {44: 1.0}
+        assert self._cuts(tmp_path, reads, min_baseq=30) == {44: 1.0, 84: 1.0}
 
     def test_cut_outside_the_region_is_not_counted(self, tmp_path):
         # Read overlaps [50, 100) but its cut (44) lies before it.
@@ -930,24 +725,11 @@ class TestTn5Cuts:
             fasta_path=self._fasta(tmp_path),
             out_dir=str(tmp_path / "o"),
             out_name="tn5",
-            min_mapq=0,
             event="tn5",
         )
         with pyBigWig.open(str(tmp_path / "o" / "tn5.bw")) as bw:
             values = np.nan_to_num(np.array(bw.values("chr1", 0, self.LENGTH)))
         assert {int(i) for i in np.nonzero(values)[0]} == {44, 135}
-
-    def test_ratio_mode_is_rejected(self, tmp_path):
-        bam = self._bam(tmp_path, [self._read("f", 40)])
-        with pytest.raises(ValueError, match="ratio"):
-            run_bam2bw(
-                bam_path=bam,
-                fasta_path=self._fasta(tmp_path),
-                out_dir=str(tmp_path),
-                out_name="x",
-                mode="ratio",
-                event="tn5",
-            )
 
     def test_unknown_event_is_rejected(self, tmp_path):
         bam = self._bam(tmp_path, [self._read("f", 40)])
@@ -980,20 +762,13 @@ class TestTn5Options:
         return path  # forward 5' base 40; reverse 5' base 139, exclusive end 140
 
     def _cuts(self, bam, **kw):
-        _, _, _, signal = _signal_for_region(
-            bam_path=bam,
-            fasta_path=None,
-            chrom="chr1",
-            start=0,
-            end=self.LENGTH,
-            mode="count",
-            min_mapq=0,
-            min_baseq=0,
-            extend_size=0,
-            min_coverage=0,
+        signal = _batch(
+            bam,
+            None,
+            [_Window("chr1", 0, self.LENGTH, 0, self.LENGTH)],
             event="tn5",
             **kw,
-        )
+        )[0].counts
         return {int(i) for i in np.nonzero(signal)[0]}
 
     def test_tn5_needs_no_fasta(self, tmp_path):
@@ -1013,7 +788,6 @@ class TestTn5Options:
             fasta_path=None,
             out_dir=str(tmp_path / "o"),
             out_name="t",
-            min_mapq=0,
             event="tn5",
             forward_shift=0,
             reverse_shift=-1,
@@ -1059,8 +833,6 @@ class TestTn5Options:
                 self._bam(tmp_path),
                 "--event",
                 "tn5",
-                "--min_mapq",
-                "0",
                 "--out_dir",
                 str(tmp_path / "c"),
                 "--out_name",
@@ -1098,7 +870,7 @@ class TestBatching:
         regions = [("chr1", i * 1000, i * 1000 + 500) for i in range(1000)]
         for workers in (1, 4, 12):
             batches = _batch_regions(regions, workers)
-            assert [r for b in batches for r in b] == regions
+            assert [(w.chrom, w.start, w.end) for b in batches for w in b] == regions
 
     def test_one_worker_means_one_batch(self):
         regions = [("chr1", i * 1000, i * 1000 + 500) for i in range(1000)]
@@ -1109,16 +881,19 @@ class TestBatching:
         n = len(_batch_regions(regions, 4))
         assert 4 * 8 <= n <= 4 * 8 + 1
 
-    def test_chromosome_sized_regions_get_a_batch_each(self):
-        # Whole-genome mode: never pack two chromosome-length arrays together.
-        chroms = [(f"chr{i}", 0, 100_000_000) for i in range(1, 6)]
-        assert _batch_regions(chroms, 1) == [[c] for c in chroms]
-        assert _batch_regions(chroms, 12) == [[c] for c in chroms]
-
-    def test_span_cap_holds_unless_one_region_exceeds_it(self):
-        regions = [("chr1", i * 10_000_000, (i + 1) * 10_000_000) for i in range(20)]
-        for batch in _batch_regions(regions, 1):
-            assert sum(e - s for _, s, e in batch) <= _MAX_BATCH_SPAN
+    def test_large_intervals_split_at_span_cap(self):
+        n = 2 * _MAX_BATCH_SPAN + 1
+        for workers in (1, 12):
+            batches = _batch_regions([("chr1", 0, n)], workers)
+            assert all(
+                sum(w.end - w.start for w in batch) <= _MAX_BATCH_SPAN
+                for batch in batches
+            )
+            assert [(w.start, w.end) for b in batches for w in b] == [
+                (0, _MAX_BATCH_SPAN),
+                (_MAX_BATCH_SPAN, n - 1),
+                (n - 1, n),
+            ]
 
     def test_empty(self):
         assert _batch_regions([], 4) == []
@@ -1131,19 +906,171 @@ class TestBatching:
         ]
         bam = _write_bam(str(tmp_path / "b.bam"), reads)
         regions = [("chr1", 0, 3), ("chr1", 3, 7), ("chr1", 7, 10)]
-        common = dict(
-            bam_path=bam,
-            fasta_path=fasta_file,
-            min_mapq=0,
-            min_baseq=0,
-            extend_size=0,
-            min_coverage=0,
+        windows = [_Window(c, s, e, s, e) for c, s, e in regions]
+        for event in ("edit", "tn5"):
+            combined = _batch(bam, fasta_file, windows, event=event)
+            for w, signal in zip(windows, combined, strict=True):
+                individual = _batch(bam, fasta_file, [w], event=event)[0]
+                assert signal.window == w
+                np.testing.assert_array_equal(signal.counts, individual.counts)
+                np.testing.assert_array_equal(signal.coverage, individual.coverage)
+
+
+def test_cli_outputs_agree_at_depth_one_and_zero(tmp_path, fasta_file):
+    from deamtools.cli.main import main
+
+    # Reverse read has both patterns (C>T, G>A), followed by two unedited sites.
+    bam = _write_bam(
+        str(tmp_path / "one.bam"),
+        [_make_read("q", "ATATCG", 0, 0, is_reverse=True, mapq=0)],
+    )
+    args = [
+        "bam2bw",
+        "--bam",
+        bam,
+        "--fasta",
+        fasta_file,
+        "--out_dir",
+        str(tmp_path),
+        "--out_name",
+        "site",
+    ]
+    assert main(args) == 0
+    assert sorted(f.name for f in tmp_path.glob("*.bw")) == [
+        "site.count.bw",
+        "site.coverage.bw",
+        "site.ratio.bw",
+    ]
+    for name in ("count", "coverage", "ratio"):
+        with pyBigWig.open(str(tmp_path / f"site.{name}.bw")) as bw:
+            v = np.array(bw.values("chr1", 0, len(REF_SEQ)))
+        assert np.isnan(v[[0, 3, 6, 7, 8, 9]]).all()
+        np.testing.assert_array_equal(
+            v[[1, 2, 4, 5]], [1, 1, 1, 1] if name == "coverage" else [1, 1, 0, 0]
         )
-        for mode, event in (("count", "edit"), ("ratio", "edit"), ("count", "tn5")):
-            batch = _signal_for_batch(regions=regions, mode=mode, event=event, **common)
-            for (c, s, e), (bc, bs, be, sig) in zip(regions, batch, strict=True):
-                _, _, _, one = _signal_for_region(
-                    chrom=c, start=s, end=e, mode=mode, event=event, **common
-                )
-                assert (bc, bs, be) == (c, s, e)
-                assert np.array_equal(sig, one)
+    assert main(args + ["--extend_size", "2"]) == 2
+
+
+@pytest.mark.parametrize(
+    "option",
+    [
+        ["--mode", "count"],
+        ["--min_mapq", "0"],
+        ["--min_coverage", "1"],
+        ["--normalize"],
+        ["--scale_factor", "100"],
+        ["--coverage_scope", "all"],
+        ["--write_coverage"],
+    ],
+)
+def test_removed_cli_options_rejected(option, capsys):
+    from deamtools.cli.main import build_parser
+
+    with pytest.raises(SystemExit) as error:
+        build_parser().parse_args(
+            [
+                "bam2bw",
+                "--bam",
+                "reads.bam",
+                "--fasta",
+                "ref.fa",
+                "--out_dir",
+                "out",
+                "--out_name",
+                "sample",
+                *option,
+            ]
+        )
+    assert error.value.code == 2
+    assert option[0] in capsys.readouterr().err
+
+
+def test_no_eligible_bases_keeps_only_the_header(tmp_path, fasta_file):
+    bam = _write_bam(str(tmp_path / "t.bam"), [_make_read("bad", "NNN", 0, 0)])
+    run_bam2bw(bam, fasta_file, str(tmp_path), "empty")
+    for kind in ("count", "coverage", "ratio"):
+        with pyBigWig.open(str(tmp_path / f"empty.{kind}.bw")) as bw:
+            assert bw.chroms() == {"chr1": len(REF_SEQ)}
+            assert bw.intervals("chr1") is None
+
+
+def test_indels_and_unsequenced_gap_do_not_inflate_coverage(tmp_path, fasta_file):
+    # Soft clip, aligned AC, insertion, two-base deletion, aligned CG.
+    r = _make_read("indel", "TACACG", 0, 0)
+    r.cigar = [(4, 1), (0, 2), (1, 1), (2, 2), (0, 2)]
+    reads = [r, *_make_pair("gap", "AT", "CA", pos1=0, pos2=8)]
+    bam = _write_bam(str(tmp_path / "gap.bam"), reads)
+    vals = _track(bam, fasta_file, "coverage")
+    np.testing.assert_array_equal(
+        vals, [np.nan, 2, np.nan, np.nan, 1, 1, np.nan, np.nan, 1, 1]
+    )
+
+
+def test_edit_extension_rejected_without_touching_outputs(tmp_path, fasta_file):
+    bam = _write_bam(str(tmp_path / "t.bam"), [])
+    with pytest.raises(ValueError, match="extend_size"):
+        run_bam2bw(bam, fasta_file, str(tmp_path), "x", extend_size=1)
+    assert not list(tmp_path.glob("*.bw"))
+
+
+def test_small_windows_and_overlapping_bed_match_unsplit(
+    tmp_path, fasta_file, monkeypatch
+):
+    from deamtools.preprocessing import bam2bw
+
+    pair = _make_pair("pair", "ATGTCGA", "TTAATCG", pos1=0, pos2=3)
+    bam = _write_bam(
+        str(tmp_path / "input.bam"), [*pair, _make_read("se", "ACATCGATCG", 0, 0)]
+    )
+    bed = tmp_path / "peaks.bed"
+    bed.write_text("chr1\t5\t10\nchr1\t0\t5\nchr1\t2\t8\n")
+    run_bam2bw(bam, fasta_file, str(tmp_path), "regular")
+    monkeypatch.setattr(bam2bw, "_MAX_BATCH_SPAN", 3)
+    monkeypatch.setattr(bam2bw, "_WRITE_CHUNK", 2)
+    run_bam2bw(bam, fasta_file, str(tmp_path), "split", bed_path=str(bed))
+    for kind in ("count", "ratio", "coverage"):
+        with (
+            pyBigWig.open(str(tmp_path / f"regular.{kind}.bw")) as a,
+            pyBigWig.open(str(tmp_path / f"split.{kind}.bw")) as b,
+        ):
+            assert a.intervals("chr1") == b.intervals("chr1")
+
+
+def test_tn5_shift_and_extension_across_window_boundary(tmp_path, monkeypatch):
+    from deamtools.preprocessing import bam2bw
+
+    bam = _write_bam(
+        str(tmp_path / "cuts.bam"),
+        [
+            _make_read("forward", "AC", 0, 0, mapq=0),
+            _make_read("reverse", "CG", 0, 8, mapq=0, is_reverse=True),
+        ],
+    )
+    monkeypatch.setattr(bam2bw, "_MAX_BATCH_SPAN", 3)
+    run_bam2bw(bam, None, str(tmp_path), "tn5", event="tn5", extend_size=2)
+    assert [p.name for p in tmp_path.glob("*.bw")] == ["tn5.bw"]
+    with pyBigWig.open(str(tmp_path / "tn5.bw")) as bw:
+        np.testing.assert_array_equal(
+            np.nan_to_num(bw.values("chr1", 0, 10)), [0, 0, 1, 2, 2, 2, 2, 1, 0, 0]
+        )
+
+
+def test_worker_error_preserves_previous_triplet(tmp_path, fasta_file, monkeypatch):
+    from deamtools.preprocessing import bam2bw
+
+    bam = _write_bam(str(tmp_path / "t.bam"), [_make_read("q", REF_SEQ, 0, 0)])
+    run_bam2bw(bam, fasta_file, str(tmp_path), "x")
+    before = {path.name: path.read_bytes() for path in tmp_path.glob("*.bw")}
+    monkeypatch.setattr(bam2bw, "_MAX_BATCH_SPAN", 5)
+    old = bam2bw._signal_for_batch
+
+    def fail_second(*args):
+        if args[2][0].start == 5:
+            raise OSError("read failed")
+        return old(*args)
+
+    monkeypatch.setattr(bam2bw, "_signal_for_batch", fail_second)
+    with pytest.raises(OSError, match="read failed"):
+        run_bam2bw(bam, fasta_file, str(tmp_path), "x")
+    assert before == {path.name: path.read_bytes() for path in tmp_path.glob("*.bw")}
+    assert not list(tmp_path.glob(".bam2bw-*"))

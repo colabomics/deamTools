@@ -61,13 +61,13 @@ chrom    start    end    name    fp_score    p_value
 ```bash
 # Score motif sites from `match` against a bam2bw track
 deamtools footprint \
-    --bigwig sample.bw \
+    --bigwig sample.count.bw \
     --regions mpbs.bed \
     --out_dir results --out_name footprints
 
 # Reproducible p-values, 8 worker processes
 deamtools footprint \
-    --bigwig sample.bw \
+    --bigwig sample.count.bw \
     --regions mpbs.bed \
     --seed 0 --threads 8 \
     --out_dir results --out_name footprints
@@ -75,5 +75,5 @@ deamtools footprint \
 
 ## Notes
 
-- Use a **count**-mode BigWig (raw or normalized); the score is scale-aware, so normalized tracks are fine for comparing across samples.
+- Use the raw `.count.bw` track from `bam2bw`. Scores scale with the input signal.
 - Filtering the output by `p_value` (e.g. `< 0.001`) gives the set of confidently bound sites.

@@ -19,8 +19,10 @@ import logging
 import multiprocessing
 import os
 import sys
+from collections import deque
 from collections.abc import Callable, Iterator, Sequence
 from concurrent.futures import ProcessPoolExecutor
+from itertools import islice
 
 logger = logging.getLogger(__name__)
 
@@ -57,9 +59,9 @@ def run_jobs[T](jobs: Sequence[Callable[[], T]], workers: int) -> Iterator[T]:
     deterministic: callers fold results together (``qc`` sums per-chromosome
     floats), and floating-point addition is not associative, so merging in
     completion order made the last digit of ``qc``'s mean edit rate change from
-    run to run (by 1.4e-17 on a real BAM). Holding a finished result until the
-    ones before it are done costs nothing here, since every caller accumulates
-    everything before writing.
+    run to run (by 1.4e-17 on a real BAM). At most two jobs per worker are
+    submitted ahead of the consumer so a slow first job cannot retain a
+    whole genome of completed results.
 
     With one worker, or one job, everything runs in this process: there is
     nothing to parallelise, and skipping the pool avoids both the start-up cost
@@ -86,7 +88,11 @@ def run_jobs[T](jobs: Sequence[Callable[[], T]], workers: int) -> Iterator[T]:
         for job in jobs:
             yield job()
         return
-    with ProcessPoolExecutor(max_workers=min(workers, len(jobs))) as pool:
-        futures = [pool.submit(job) for job in jobs]
-        for future in futures:
-            yield future.result()
+    size = min(workers, len(jobs))
+    with ProcessPoolExecutor(max_workers=size) as pool:
+        remaining = iter(jobs)
+        pending = deque(pool.submit(job) for job in islice(remaining, 2 * size))
+        while pending:
+            yield pending.popleft().result()
+            if (next_job := next(remaining, None)) is not None:
+                pending.append(pool.submit(next_job))
