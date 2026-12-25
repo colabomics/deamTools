@@ -3,7 +3,7 @@
 Scans the sequence of a set of genomic regions (e.g. accessible peaks) for
 occurrences of transcription-factor motifs and writes the hits as a BED file of
 motif-predicted binding sites (MPBSs). Scanning uses `motifmatchpy
-<https://github.com/lzj1769/motifmatchpy>`_: log-odds matrices, p-value-derived
+<https://github.com/colabomics/motifmatchpy>`_: log-odds matrices, p-value-derived
 score thresholds, and both strands.
 
 motifmatchpy replaced MOODS here. Its scanner takes both strands itself and

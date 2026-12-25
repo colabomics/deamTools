@@ -7,6 +7,8 @@ It merges overlapping mates and writes matched BigWig tracks of edit counts,
 editable fragment coverage and editing ratios at reference C/G sites.
 An optional Tn5 workflow counts the shifted 5′ ends of individual reads.
 
+See the [online documentation](https://colabomics.github.io/deamTools/) for usage and examples.
+
 ## Installation
 
 **Requirements:** Python ≥ 3.12, `samtools` (for indexing BAM/FASTA files).
@@ -21,7 +23,7 @@ For development, clone the repository and use [uv](https://docs.astral.sh/uv/),
 which builds the environment from the committed `uv.lock`:
 
 ```bash
-git clone https://github.com/lzj1769/deamTools.git
+git clone https://github.com/colabomics/deamTools.git
 cd deamTools
 uv sync --extra dev        # adds pytest, ruff, black, mypy
 uv run pytest

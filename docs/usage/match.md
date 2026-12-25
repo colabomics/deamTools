@@ -31,7 +31,7 @@ deamtools match --fasta FILE --regions FILE --out_dir DIR --out_name NAME [optio
 
 Motifs come from one of two places. Pass `--motif_files` to scan with local
 motif files, or omit it to fetch from JASPAR via the optional **`pyjaspar`**
-package (`pip install pyjaspar`). [motifmatchpy](https://github.com/lzj1769/motifmatchpy)
+package (`pip install pyjaspar`). [motifmatchpy](https://github.com/colabomics/motifmatchpy)
 (a core dependency) performs the scanning.
 
 ### Using local motif files

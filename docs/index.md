@@ -151,8 +151,8 @@ ACCESS-ATAC but the file formats and metrics apply broadly. Key methods:
 ## Source and issues
 
 DeamTools is developed on GitHub at
-[github.com/lzj1769/deamTools](https://github.com/lzj1769/deamTools). Please report
-bugs and feature requests via the issue tracker. Released under the MIT License.
+[github.com/colabomics/deamTools](https://github.com/colabomics/deamTools). Please report
+bugs and feature requests via the [issue tracker](https://github.com/colabomics/deamTools/issues). Released under the MIT License.
 
 ```{toctree}
 :hidden:

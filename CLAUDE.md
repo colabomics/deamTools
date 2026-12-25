@@ -103,4 +103,4 @@ The counting/alignment logic intentionally mirrors the upstream ACCESS-ATAC refe
 
 ## Git / workflow
 
-This repo (the `deamTools/` subdirectory) is the git root; remote `origin` is `github.com:lzj1769/deamTools`. Per the maintainer's preference, commit and push **directly to `main`** here (no feature branch / PR). End commit messages with a `Co-Authored-By: Claude <model>` trailer naming the model that made the change (currently Opus 5).
+This repo (the `deamTools/` subdirectory) is the git root; remote `origin` is `github.com:colabomics/deamTools`. Per the maintainer's preference, commit and push **directly to `main`** here (no feature branch / PR). End commit messages with a `Co-Authored-By: Claude <model>` trailer naming the model that made the change (currently Opus 5).

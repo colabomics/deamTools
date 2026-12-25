@@ -40,7 +40,7 @@ pip install "deamtools[seq2edit]"
 ### From GitHub
 
 ```bash
-pip install git+https://github.com/lzj1769/deamTools.git
+pip install git+https://github.com/colabomics/deamTools.git
 ```
 
 ### Development install
@@ -49,7 +49,7 @@ The project is managed with [uv](https://docs.astral.sh/uv/), and `uv.lock` is
 committed, so `uv sync` reproduces the development environment exactly:
 
 ```bash
-git clone https://github.com/lzj1769/deamTools.git
+git clone https://github.com/colabomics/deamTools.git
 cd deamTools
 uv sync --extra dev
 uv run pytest
