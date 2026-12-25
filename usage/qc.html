@@ -1,0 +1,785 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>qc &mdash; DeamTools</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=a7ae4c86" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=59fadc99"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="match" href="match.html" />
+    <link rel="prev" title="bam2fragment" href="bam2fragment.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            DeamTools
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../installation.html#requirements">Requirements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../installation.html#install-deamtools">Install DeamTools</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../installation.html#python-dependencies">Python dependencies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../installation.html#verify-installation">Verify installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../installation.html#running-tests">Running tests</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Commands</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="index.html">index</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="index.html#synopsis">Synopsis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#arguments">Arguments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#requirements">Requirements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#how-it-works">How it works</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#outputs">Outputs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#examples">Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="align.html">align</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="align.html#synopsis">Synopsis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="align.html#required-inputs">Required inputs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="align.html#optional-arguments">Optional arguments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="align.html#requirements">Requirements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="align.html#how-it-works">How it works</a></li>
+<li class="toctree-l2"><a class="reference internal" href="align.html#examples">Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="align.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="bam2bw.html">bam2bw</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="bam2bw.html#editing-tracks">Editing tracks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bam2bw.html#tn5-insertion-track">Tn5 insertion track</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bam2bw.html#parameters">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bam2bw.html#migrating-from-0-1-4">Migrating from 0.1.4</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="bam2fragment.html">bam2fragment</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="bam2fragment.html#synopsis">Synopsis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bam2fragment.html#required-inputs">Required inputs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bam2fragment.html#optional-arguments">Optional arguments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bam2fragment.html#output-format">Output format</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bam2fragment.html#examples">Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bam2fragment.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">qc</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#synopsis">Synopsis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#required-inputs">Required inputs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#optional-arguments">Optional arguments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#output-control">Output control</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#input-file-preparation">Input file preparation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#examples">Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#metrics">Metrics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#output">Output</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#choosing-parameters">Choosing parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#schema-2-0-definitions-and-missing-values">Schema 2.0: definitions and missing values</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#deaminase-and-alignment-diagnostics">Deaminase and alignment diagnostics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#compare-multiple-samples">Compare multiple samples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#interpretation-rules">Interpretation rules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#portable-directory-output">Portable directory output</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="match.html">match</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="match.html#synopsis">Synopsis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="match.html#required-inputs">Required inputs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="match.html#optional-arguments">Optional arguments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="match.html#requirements">Requirements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="match.html#how-it-works">How it works</a></li>
+<li class="toctree-l2"><a class="reference internal" href="match.html#output">Output</a></li>
+<li class="toctree-l2"><a class="reference internal" href="match.html#examples">Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="match.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="footprint.html">footprint</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="footprint.html#synopsis">Synopsis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="footprint.html#required-inputs">Required inputs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="footprint.html#optional-arguments">Optional arguments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="footprint.html#how-it-works">How it works</a></li>
+<li class="toctree-l2"><a class="reference internal" href="footprint.html#output">Output</a></li>
+<li class="toctree-l2"><a class="reference internal" href="footprint.html#examples">Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="footprint.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="seq2edit.html">seq2edit</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="seq2edit.html#synopsis">Synopsis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="seq2edit.html#required-inputs">Required inputs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="seq2edit.html#optional-arguments">Optional arguments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="seq2edit.html#how-it-works">How it works</a></li>
+<li class="toctree-l2"><a class="reference internal" href="seq2edit.html#outputs">Outputs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="seq2edit.html#examples">Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="seq2edit.html#notes">Notes</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../algorithm.html">Algorithm</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../algorithm.html#biological-basis">Biological basis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../algorithm.html#strand-convention">Strand convention</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../algorithm.html#deamination-aware-alignment-index-align">Deamination-aware alignment (<code class="docutils literal notranslate"><span class="pre">index</span></code> + <code class="docutils literal notranslate"><span class="pre">align</span></code>)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../algorithm.html#edit-detection-conventions">Edit detection conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../algorithm.html#tn5-cut-sites-bam2bw-event-tn5">Tn5 cut sites (<code class="docutils literal notranslate"><span class="pre">bam2bw</span> <span class="pre">--event</span> <span class="pre">tn5</span></code>)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../algorithm.html#signal-generation-bam2bw">Signal generation (<code class="docutils literal notranslate"><span class="pre">bam2bw</span></code>)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../algorithm.html#enzyme-sequence-bias">Enzyme sequence bias</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../algorithm.html#parallelism-and-output">Parallelism and output</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../algorithm.html#memory-use">Memory use</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api.html#deamtools-align-index"><code class="docutils literal notranslate"><span class="pre">deamtools.align.index</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api.html#deamtools-align-align"><code class="docutils literal notranslate"><span class="pre">deamtools.align.align</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api.html#deamtools-preprocessing-bam2bw"><code class="docutils literal notranslate"><span class="pre">deamtools.preprocessing.bam2bw</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api.html#deamtools-preprocessing-bam2fragment"><code class="docutils literal notranslate"><span class="pre">deamtools.preprocessing.bam2fragment</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api.html#deamtools-qc"><code class="docutils literal notranslate"><span class="pre">deamtools.qc</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api.html#deamtools-motif-match"><code class="docutils literal notranslate"><span class="pre">deamtools.motif.match</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api.html#deamtools-footprint"><code class="docutils literal notranslate"><span class="pre">deamtools.footprint</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api.html#deamtools-utils"><code class="docutils literal notranslate"><span class="pre">deamtools.utils</span></code></a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">DeamTools</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">qc</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/usage/qc.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="qc">
+<h1>qc<a class="headerlink" href="#qc" title="Link to this heading"></a></h1>
+<p>Compute quality-control metrics for a deaminase-based chromatin accessibility experiment from a coordinate-sorted BAM and its reference FASTA.</p>
+<p>A machine-readable <code class="docutils literal notranslate"><span class="pre">&lt;out_dir&gt;/&lt;out_name&gt;.json</span></code> and a self-contained, MultiQC-style <code class="docutils literal notranslate"><span class="pre">&lt;out_dir&gt;/&lt;out_name&gt;.html</span></code> report are produced. The HTML is an offline dashboard with an overall data-check summary, compact KPI cards, sticky navigation, independent interactive SVG panels, and collapsible metric definitions. Alongside them, every plotted distribution gets a CSV holding the numbers behind the plot, so it can be re-drawn without rerunning: <code class="docutils literal notranslate"><span class="pre">&lt;out_name&gt;.edits_per_fragment.csv</span></code> and <code class="docutils literal notranslate"><span class="pre">&lt;out_name&gt;.edit_rate_per_fragment.csv</span></code> always, and <code class="docutils literal notranslate"><span class="pre">&lt;out_name&gt;.tss_enrichment.csv</span></code> with <code class="docutils literal notranslate"><span class="pre">--tss</span></code>. These are written even with <code class="docutils literal notranslate"><span class="pre">--no_plot</span></code>.</p>
+<section id="synopsis">
+<h2>Synopsis<a class="headerlink" href="#synopsis" title="Link to this heading"></a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">deamtools</span> <span class="n">qc</span> <span class="o">--</span><span class="n">bam</span> <span class="n">FILE</span> <span class="o">--</span><span class="n">fasta</span> <span class="n">FILE</span> <span class="o">--</span><span class="n">out_dir</span> <span class="n">DIR</span> <span class="o">--</span><span class="n">out_name</span> <span class="n">NAME</span> <span class="p">[</span><span class="n">options</span><span class="p">]</span>
+</pre></div>
+</div>
+</section>
+<section id="required-inputs">
+<h2>Required inputs<a class="headerlink" href="#required-inputs" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Argument</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--bam</span> <span class="pre">FILE</span></code></p></td>
+<td><p>Coordinate-sorted BAM file. Must be accompanied by an index (<code class="docutils literal notranslate"><span class="pre">.bai</span></code>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--fasta</span> <span class="pre">FILE</span></code></p></td>
+<td><p>Reference FASTA file used during alignment. Must be indexed with <code class="docutils literal notranslate"><span class="pre">samtools</span> <span class="pre">faidx</span></code> (<code class="docutils literal notranslate"><span class="pre">.fai</span></code>).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--out_dir</span> <span class="pre">DIR</span></code></p></td>
+<td><p>Output directory. Created automatically if it does not exist.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--out_name</span> <span class="pre">NAME</span></code></p></td>
+<td><p>Base name (without extension) for the outputs. Writes <code class="docutils literal notranslate"><span class="pre">&lt;out_dir&gt;/&lt;out_name&gt;.json</span></code> and <code class="docutils literal notranslate"><span class="pre">&lt;out_dir&gt;/&lt;out_name&gt;.html</span></code>, the two distribution CSVs, and <code class="docutils literal notranslate"><span class="pre">&lt;out_name&gt;.tss_enrichment.csv</span></code> when <code class="docutils literal notranslate"><span class="pre">--tss</span></code> is given.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="optional-arguments">
+<h2>Optional arguments<a class="headerlink" href="#optional-arguments" title="Link to this heading"></a></h2>
+<section id="tss-enrichment">
+<h3>TSS enrichment<a class="headerlink" href="#tss-enrichment" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Argument</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--tss</span> <span class="pre">FILE</span></code></p></td>
+<td><p><em>(disabled)</em></p></td>
+<td><p>BED file of transcription start sites. When supplied, a TSS enrichment score and aggregate profile are computed. The TSS is the midpoint of each <code class="docutils literal notranslate"><span class="pre">(chrom,</span> <span class="pre">start,</span> <span class="pre">end)</span></code> interval. Strand is read from column 6, or from column 4 for four-column <code class="docutils literal notranslate"><span class="pre">chrom</span> <span class="pre">start</span> <span class="pre">end</span> <span class="pre">strand</span></code> files; minus-strand TSS are flipped so upstream is always on the left.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--tss_flank</span> <span class="pre">INT</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">2000</span></code></p></td>
+<td><p>Half-width in base pairs of the window around each TSS, rounded down to a whole number of 10 bp bins. The profile spans <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">tss_flank</span> <span class="pre">/</span> <span class="pre">10</span></code> bins.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="quality-filters">
+<h3>Quality filters<a class="headerlink" href="#quality-filters" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Argument</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--min_mapq</span> <span class="pre">INT</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">20</span></code></p></td>
+<td><p>Minimum read mapping quality (MAPQ). Reads strictly below this value are skipped entirely.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--min_baseq</span> <span class="pre">INT</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">20</span></code></p></td>
+<td><p>Minimum base quality (phred score) at a candidate position. Bases below this value count neither as an editing opportunity nor as an edit.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Regardless of these thresholds, the following reads are always excluded from the editing and fragment-length metrics:</p>
+<ul class="simple">
+<li><p>Unmapped reads (flag <code class="docutils literal notranslate"><span class="pre">0x4</span></code>)</p></li>
+<li><p>PCR/optical duplicates (flag <code class="docutils literal notranslate"><span class="pre">0x400</span></code>)</p></li>
+<li><p>QC-failed reads (flag <code class="docutils literal notranslate"><span class="pre">0x200</span></code>)</p></li>
+<li><p>Secondary alignments (flag <code class="docutils literal notranslate"><span class="pre">0x100</span></code>)</p></li>
+<li><p>Supplementary alignments (flag <code class="docutils literal notranslate"><span class="pre">0x800</span></code>)</p></li>
+</ul>
+<p>The read-count metrics (<code class="docutils literal notranslate"><span class="pre">total</span></code>, <code class="docutils literal notranslate"><span class="pre">duplicate</span></code>, <code class="docutils literal notranslate"><span class="pre">secondary</span></code>, <code class="docutils literal notranslate"><span class="pre">supplementary</span></code>, <code class="docutils literal notranslate"><span class="pre">unmapped</span></code>) report counts <em>before</em> filtering, so you can see what fraction of the library was discarded.</p>
+</section>
+<section id="subsampling-a-large-bam">
+<h3>Subsampling a large BAM<a class="headerlink" href="#subsampling-a-large-bam" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">--n_reads</span></code> computes the QC metrics from a random subset instead of every read,
+which is worth doing when a full pass is slow:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>deamtools<span class="w"> </span>qc<span class="w"> </span>--bam<span class="w"> </span>sample.bam<span class="w"> </span>--fasta<span class="w"> </span>hg38.fa<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--out_dir<span class="w"> </span>results<span class="w"> </span>--out_name<span class="w"> </span>sample<span class="w"> </span>--n_reads<span class="w"> </span><span class="m">5000000</span>
+</pre></div>
+</div>
+<p>The sampling fraction is <code class="docutils literal notranslate"><span class="pre">n_reads</span> <span class="pre">/</span> <span class="pre">(reads</span> <span class="pre">in</span> <span class="pre">the</span> <span class="pre">BAM)</span></code>, read straight from the
+BAM index, so nothing is scanned twice. Each <strong>fragment</strong> is kept independently
+with that probability, which makes the sample uniform across the genome rather
+than biased toward the first chromosomes. The draw is keyed on the read name, so
+both mates of a pair always share their fragment’s fate — drawing the two mates
+separately would leave most kept fragments with only one mate and roughly halve
+every per-fragment edit count. The draw is seeded, so rerunning the same command
+samples the same fragments.</p>
+<p><strong>The draw is blind to what a read contains.</strong> The coin is flipped before the
+read is examined, so a read carrying no editing event is kept at exactly the
+same rate as one full of them — nothing is filtered on edits, mapping quality,
+or anything else at sampling time. (The usual filters still apply afterwards,
+to the sampled reads, exactly as in a full run.)</p>
+<p>Rates and distributions are unbiased under this sampling: the editing rate,
+duplicate rate, trinucleotide context bias, motif PWM and fragment-length
+distribution all mean the same thing as in a full run. <strong>The absolute counts are
+counts of the sample</strong>, not estimates of the whole file; the <code class="docutils literal notranslate"><span class="pre">sampling</span></code> block of
+the JSON records <code class="docutils literal notranslate"><span class="pre">fraction</span></code> and <code class="docutils literal notranslate"><span class="pre">reads_in_bam</span></code> so they can be scaled if needed.</p>
+<p>TSS enrichment always uses every read in its windows. It is a ratio computed
+over a small part of the genome, so subsampling it would add noise without
+saving meaningful time.</p>
+</section>
+</section>
+<section id="output-control">
+<h2>Output control<a class="headerlink" href="#output-control" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Argument</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--no_plot</span></code></p></td>
+<td><p><em>(off)</em></p></td>
+<td><p>Skip all plots in the HTML report. The JSON, the CSVs and the HTML (tables and descriptions) are still produced.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--logo_scale</span> <span class="pre">{frequency,bits}</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">frequency</span></code></p></td>
+<td><p>Y axis of the deaminase motif logo. <code class="docutils literal notranslate"><span class="pre">frequency</span></code> plots each base’s frequency per offset on a 0–1 axis, with the target C drawn at position 0. <code class="docutils literal notranslate"><span class="pre">bits</span></code> plots information content with the edited base left out — it is always C and would take the full 2 bits. Bits is the more conventional logo, but a deaminase’s flanking preference is weak (the flanks rarely reach 0.15 bits), so its letters come out barely legible; that is why <code class="docutils literal notranslate"><span class="pre">frequency</span></code> is the default.</p></td>
+</tr>
+</tbody>
+</table>
+<p>| <code class="docutils literal notranslate"><span class="pre">--report-dir</span> <span class="pre">DIR</span></code> | <em>(disabled)</em> | Write <code class="docutils literal notranslate"><span class="pre">DIR/report.html</span></code>, external PNG/SVG assets, companion CSVs and <code class="docutils literal notranslate"><span class="pre">metrics.json</span></code>. JSON/CSV outputs in <code class="docutils literal notranslate"><span class="pre">--out_dir</span></code> remain available; no separate standalone HTML is written there in this mode. |</p>
+<p>| <code class="docutils literal notranslate"><span class="pre">--redact-paths</span></code> | <em>(off)</em> | Remove directory components from report provenance and recorded command arguments. Applies to HTML and portable <code class="docutils literal notranslate"><span class="pre">metrics.json</span></code>; local QC JSON retains full provenance. |</p>
+<section id="performance">
+<h3>Performance<a class="headerlink" href="#performance" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Argument</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--threads</span> <span class="pre">INT</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
+<td><p>Number of worker processes. Each chromosome is processed independently, so the work spreads across cores. On the 3.2 M-record single-end concurrent ACCESS-ATAC BAM, <code class="docutils literal notranslate"><span class="pre">--threads</span> <span class="pre">12</span></code> takes 33 s against 192 s before the switch from threads to processes.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="global-option-before-the-subcommand">
+<h3>Global option (before the subcommand)<a class="headerlink" href="#global-option-before-the-subcommand" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Argument</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--log_level</span> <span class="pre">LEVEL</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">INFO</span></code></p></td>
+<td><p>Logging verbosity. One of <code class="docutils literal notranslate"><span class="pre">DEBUG</span></code>, <code class="docutils literal notranslate"><span class="pre">INFO</span></code>, <code class="docutils literal notranslate"><span class="pre">WARNING</span></code>, <code class="docutils literal notranslate"><span class="pre">ERROR</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="input-file-preparation">
+<h2>Input file preparation<a class="headerlink" href="#input-file-preparation" title="Link to this heading"></a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Sort and index BAM</span>
+samtools<span class="w"> </span>sort<span class="w"> </span>-o<span class="w"> </span>sample.sorted.bam<span class="w"> </span>sample.bam
+samtools<span class="w"> </span>index<span class="w"> </span>sample.sorted.bam
+
+<span class="c1"># Index reference FASTA</span>
+samtools<span class="w"> </span>faidx<span class="w"> </span>hg38.fa
+</pre></div>
+</div>
+</section>
+<section id="examples">
+<h2>Examples<a class="headerlink" href="#examples" title="Link to this heading"></a></h2>
+<section id="core-metrics-from-bam-fasta">
+<span id="core-metrics-from-bam--fasta"></span><h3>Core metrics from BAM + FASTA<a class="headerlink" href="#core-metrics-from-bam-fasta" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>deamtools<span class="w"> </span>qc<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--bam<span class="w"> </span>sample.sorted.bam<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--fasta<span class="w"> </span>hg38.fa<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--out_dir<span class="w"> </span>results<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--out_name<span class="w"> </span>sample
+</pre></div>
+</div>
+<p>Produces <code class="docutils literal notranslate"><span class="pre">results/sample.json</span></code> and <code class="docutils literal notranslate"><span class="pre">results/sample.html</span></code>.</p>
+</section>
+<section id="add-tss-enrichment-and-run-on-several-worker-processes">
+<h3>Add TSS enrichment and run on several worker processes<a class="headerlink" href="#add-tss-enrichment-and-run-on-several-worker-processes" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>deamtools<span class="w"> </span>qc<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--bam<span class="w"> </span>sample.sorted.bam<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--fasta<span class="w"> </span>hg38.fa<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--tss<span class="w"> </span>tss.bed<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--threads<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--out_dir<span class="w"> </span>results<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--out_name<span class="w"> </span>sample
+</pre></div>
+</div>
+</section>
+<section id="skip-the-figure-stricter-quality-filters">
+<h3>Skip the figure, stricter quality filters<a class="headerlink" href="#skip-the-figure-stricter-quality-filters" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>deamtools<span class="w"> </span>qc<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--bam<span class="w"> </span>sample.sorted.bam<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--fasta<span class="w"> </span>hg38.fa<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--min_mapq<span class="w"> </span><span class="m">30</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--min_baseq<span class="w"> </span><span class="m">30</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--no_plot<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--out_dir<span class="w"> </span>results<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--out_name<span class="w"> </span>sample
+</pre></div>
+</div>
+</section>
+</section>
+<section id="metrics">
+<h2>Metrics<a class="headerlink" href="#metrics" title="Link to this heading"></a></h2>
+<section id="library-layout-library-layout">
+<span id="library-layout-library_layout"></span><h3>Library layout (<code class="docutils literal notranslate"><span class="pre">library_layout</span></code>)<a class="headerlink" href="#library-layout-library-layout" title="Link to this heading"></a></h3>
+<p>Before the main pass, <code class="docutils literal notranslate"><span class="pre">qc</span></code> reads the first 10,000 records of the BAM and calls the library <strong><code class="docutils literal notranslate"><span class="pre">paired-end</span></code></strong> if any of them carries the paired flag (<code class="docutils literal notranslate"><span class="pre">0x1</span></code>), otherwise <strong><code class="docutils literal notranslate"><span class="pre">single-end</span></code></strong>. One record is enough either way: a single-end library never sets the flag, and a paired-end one sets it on essentially every record, unmapped reads and orphans included. The layout is shown in the report header and recorded at the top of the JSON.</p>
+<p>For a <strong>single-end</strong> library the pair-dependent metrics are <strong>left out</strong> rather than reported as zero — <code class="docutils literal notranslate"><span class="pre">proper_pair</span></code>, <code class="docutils literal notranslate"><span class="pre">proper_pair_rate</span></code>, and the whole <code class="docutils literal notranslate"><span class="pre">fragment_length</span></code> block, along with its plot. A proper-pair rate of 0 would read as a mapping failure, and a fragment length of 0 bp is not a length; neither applies when there are no pairs. Everything else — editing, context, motif, TSS enrichment — is computed identically for both layouts, since each single-end read is simply a fragment of one record.</p>
+</section>
+<section id="read-statistics-reads">
+<h3>Read statistics (<code class="docutils literal notranslate"><span class="pre">reads</span></code>)<a class="headerlink" href="#read-statistics-reads" title="Link to this heading"></a></h3>
+<p>Sampled counts of <code class="docutils literal notranslate"><span class="pre">total</span></code>, <code class="docutils literal notranslate"><span class="pre">passing</span></code>, <code class="docutils literal notranslate"><span class="pre">unmapped</span></code>, <code class="docutils literal notranslate"><span class="pre">duplicate</span></code>, <code class="docutils literal notranslate"><span class="pre">secondary</span></code>, <code class="docutils literal notranslate"><span class="pre">supplementary</span></code>, <code class="docutils literal notranslate"><span class="pre">qcfail</span></code>, and <code class="docutils literal notranslate"><span class="pre">low_mapq</span></code> reads plus <code class="docutils literal notranslate"><span class="pre">duplicate_rate</span></code> (over total reads); for a paired-end library also <code class="docutils literal notranslate"><span class="pre">proper_pair</span></code> and <code class="docutils literal notranslate"><span class="pre">proper_pair_rate</span></code> (over passing reads). A low passing fraction or a high duplicate rate points to library-complexity problems.</p>
+</section>
+<section id="fragments-fragments">
+<h3>Fragments (<code class="docutils literal notranslate"><span class="pre">fragments</span></code>)<a class="headerlink" href="#fragments-fragments" title="Link to this heading"></a></h3>
+<p><strong>Editing is counted per fragment, not per read.</strong> For paired-end data the two mates
+are merged before anything is counted, so a reference position that both mates
+cover is one observation instead of two. Where the mates disagree at an overlap,
+the higher base quality wins — library prep turns a deaminated C into a real T:A
+pair that <em>both</em> mates then report, so a disagreement there means one of them
+misread. Single-end reads are fragments of one record, so nothing changes for them.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">total</span></code></p></td>
+<td><p>Fragments the editing metrics were computed over.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">from_mate_pairs</span></code></p></td>
+<td><p>Fragments built by merging two mates.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">from_single_records</span></code></p></td>
+<td><p>Fragments that were a single record — unpaired reads, and reads whose mate was unmapped, filtered out, or on another contig.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The <code class="docutils literal notranslate"><span class="pre">reads</span></code> block above still counts <em>records</em>, so for a paired library
+<code class="docutils literal notranslate"><span class="pre">reads.passing</span></code> is roughly twice <code class="docutils literal notranslate"><span class="pre">fragments.total</span></code>.</p>
+<p>This matters more than it sounds. On <code class="docutils literal notranslate"><span class="pre">data/ACCESS-ATAC/chr10.bam</span></code>, <strong>24.5%</strong> of
+<code class="docutils literal notranslate"><span class="pre">total_opportunities</span></code> were mate overlap being counted twice (62.8 M → 47.4 M), and
+removing it moved <code class="docutils literal notranslate"><span class="pre">global_edit_rate</span></code> from 0.0824 to 0.0856 — the overlap is not a
+random subset, so double-weighting it biased the rate, it did not merely inflate
+the counts.</p>
+</section>
+<section id="editing-statistics-editing">
+<h3>Editing statistics (<code class="docutils literal notranslate"><span class="pre">editing</span></code>)<a class="headerlink" href="#editing-statistics-editing" title="Link to this heading"></a></h3>
+<p>The core signal-quality metrics:</p>
+<ul class="simple">
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">total_opportunities</span></code></strong> — the number of editable reference C/G positions (covered by passing fragments, with an A/C/G/T read base passing <code class="docutils literal notranslate"><span class="pre">--min_baseq</span></code>, including contig boundaries). Counted strand-agnostically (matching <code class="docutils literal notranslate"><span class="pre">bam2bw</span></code>): every reference <strong>C</strong> <em>and</em> every reference <strong>G</strong> the fragment covers is an opportunity, regardless of read orientation. A position covered by both mates counts once.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">total_edits</span></code></strong> — the number of those positions showing a deamination event: a <code class="docutils literal notranslate"><span class="pre">C→T</span></code> mismatch at a reference C or a <code class="docutils literal notranslate"><span class="pre">G→A</span></code> mismatch at a reference G, regardless of read orientation.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">global_edit_rate</span></code></strong> — <code class="docutils literal notranslate"><span class="pre">total_edits</span> <span class="pre">/</span> <span class="pre">total_opportunities</span></code>. Overall fraction of covered editable C/G positions showing C→T or G→A editing. Interpret relative to matched controls and library conditions.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">mean_edits_per_fragment</span></code></strong>, <strong><code class="docutils literal notranslate"><span class="pre">median_edits_per_fragment</span></code></strong> — the per-fragment editing distribution. Deaminase fragments typically carry many edits, in contrast to the two Tn5 insertions of a standard ATAC read.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">edits_per_fragment_csv</span></code></strong> — the file holding the full distribution (see <a class="reference internal" href="#output">Output</a>).</p></li>
+</ul>
+</section>
+<section id="per-fragment-edit-rate-edit-rate-per-fragment">
+<span id="per-fragment-edit-rate-edit_rate_per_fragment"></span><h3>Per-fragment edit rate (<code class="docutils literal notranslate"><span class="pre">edit_rate_per_fragment</span></code>)<a class="headerlink" href="#per-fragment-edit-rate-edit-rate-per-fragment" title="Link to this heading"></a></h3>
+<p>The fraction of editable bases that were actually edited, computed <strong>per fragment</strong>. For each fragment, the <em>editable</em> bases are the distinct reference cytosines and guanines it covers (counted strand-agnostically, gated by <code class="docutils literal notranslate"><span class="pre">--min_baseq</span></code>); the <em>edited</em> bases are those showing a <code class="docutils literal notranslate"><span class="pre">C→T</span></code> or <code class="docutils literal notranslate"><span class="pre">G→A</span></code> deamination event. The rate is <code class="docutils literal notranslate"><span class="pre">edited</span> <span class="pre">/</span> <span class="pre">editable</span></code>.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">n_fragments_with_editable_bases</span></code></p></td>
+<td><p>Fragments covering at least one reference C or G — the rest have no denominator and so no rate. This counts editable <em>bases</em>, not editing <em>events</em>: a fragment with no edit at all still contributes, at rate 0. Unrelated to the <code class="docutils literal notranslate"><span class="pre">--n_reads</span></code> subsampling flag.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mean</span></code>, <code class="docutils literal notranslate"><span class="pre">median</span></code></p></td>
+<td><p>Centre of the per-fragment edit-rate distribution. <code class="docutils literal notranslate"><span class="pre">mean</span></code> is exact; <code class="docutils literal notranslate"><span class="pre">median</span></code> is taken from the histogram bin centres.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">histogram_csv</span></code></p></td>
+<td><p>The file holding the histogram: 200 equal-width bins over <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">1]</span></code> (see <a class="reference internal" href="#output">Output</a>). Like the TSS profile, the histogram itself is not repeated in the JSON.</p></td>
+</tr>
+</tbody>
+</table>
+<p>This complements <code class="docutils literal notranslate"><span class="pre">mean_edits_per_fragment</span></code>: the raw count scales with fragment length and coverage of editable bases, whereas the rate normalises by how many editable bases each fragment actually had, making it directly comparable across fragments and libraries. A higher, well-separated distribution indicates stronger, more uniform deaminase activity. The distribution is drawn in an independent SVG panel, on a log-like x axis (linear below 0.01) because real rates pile up well below 0.1.</p>
+</section>
+<section id="trinucleotide-context-bias-context">
+<h3>Trinucleotide context bias (<code class="docutils literal notranslate"><span class="pre">context</span></code>)<a class="headerlink" href="#trinucleotide-context-bias-context" title="Link to this heading"></a></h3>
+<p>For each cytosine-centred trinucleotide (e.g. <code class="docutils literal notranslate"><span class="pre">TCG</span></code>, <code class="docutils literal notranslate"><span class="pre">ACA</span></code>), the number of <code class="docutils literal notranslate"><span class="pre">edits</span></code>, <code class="docutils literal notranslate"><span class="pre">opportunities</span></code>, and the resulting <code class="docutils literal notranslate"><span class="pre">edit_fraction</span></code>. <code class="docutils literal notranslate"><span class="pre">G→A</span></code> events are reverse-complemented into the unified <code class="docutils literal notranslate"><span class="pre">C→T</span></code> orientation, so both strands are reported together. This is the enzyme’s <strong>sequence-preference fingerprint</strong> — for example, DddA strongly prefers <code class="docutils literal notranslate"><span class="pre">TC</span></code> contexts, while relaxed-bias enzymes such as DddSs/SsdAtox edit more uniformly across contexts. A strongly skewed profile means downstream footprinting will benefit from enzyme-bias correction.</p>
+</section>
+<section id="fragment-length-distribution-fragment-length-paired-end-only">
+<span id="fragment-length-distribution-fragment_length-paired-end-only"></span><h3>Fragment-length distribution (<code class="docutils literal notranslate"><span class="pre">fragment_length</span></code>, paired-end only)<a class="headerlink" href="#fragment-length-distribution-fragment-length-paired-end-only" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">mean</span></code>, <code class="docutils literal notranslate"><span class="pre">median</span></code>, and <code class="docutils literal notranslate"><span class="pre">n_pairs</span></code>, computed from <code class="docutils literal notranslate"><span class="pre">abs(template_length)</span></code> of properly-paired read 1 (so each pair is counted once). For an ATAC-style library this should show the characteristic nucleosome-laddering periodicity in its SVG panel.</p>
+</section>
+<section id="tss-enrichment-tss-enrichment-optional">
+<span id="tss-enrichment-tss_enrichment-optional"></span><h3>TSS enrichment (<code class="docutils literal notranslate"><span class="pre">tss_enrichment</span></code>, optional)<a class="headerlink" href="#tss-enrichment-tss-enrichment-optional" title="Link to this heading"></a></h3>
+<p>Present only when <code class="docutils literal notranslate"><span class="pre">--tss</span></code> is supplied. Computed the way the <a class="reference external" href="https://github.com/ENCODE-DCC/atac-seq-pipeline">ENCODE ATAC-seq pipeline</a> defines it:</p>
+<ol class="arabic simple">
+<li><p>Take a ±<code class="docutils literal notranslate"><span class="pre">--tss_flank</span></code> window (ENCODE: 2 kb) around each TSS and bin it at 10 bp.</p></li>
+<li><p>Count insertion 5′ ends — <code class="docutils literal notranslate"><span class="pre">reference_start</span></code> on forward reads, <code class="docutils literal notranslate"><span class="pre">reference_end</span> <span class="pre">−</span> <span class="pre">1</span></code> on reverse reads — into those bins, flipping the window for minus-strand TSS so upstream is always on the left.</p></li>
+<li><p>Average over TSS, then apply the Greenleaf normalisation: divide by the mean of the two edge means, each over the outermost 100 bp, so the flanks sit at 1.</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">score</span></code> is the <strong>peak</strong> of that normalised profile.</p></li>
+</ol>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">score</span></code></p></td>
+<td><p>Peak of the normalised profile. Compare matched protocols and parameters; this implementation does not apply universal pass/fail thresholds.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">n_tss</span></code></p></td>
+<td><p>TSS that contributed — those on a contig present in the BAM header whose full window fits inside it.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">flank</span></code>, <code class="docutils literal notranslate"><span class="pre">bin_size</span></code></p></td>
+<td><p>Window half-width and bin width actually used, in bp.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">background</span></code></p></td>
+<td><p>Mean insertions per TSS per bin in the outermost 100 bp on each side; the divisor in step 3.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">total_insertions</span></code></p></td>
+<td><p>Insertion sites counted across all TSS windows.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">profile_csv</span></code></p></td>
+<td><p>Name of the CSV holding the profile itself.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The profile is not duplicated in the JSON. It lives in <strong><code class="docutils literal notranslate"><span class="pre">&lt;out_name&gt;.tss_enrichment.csv</span></code></strong>, one row per bin with columns <code class="docutils literal notranslate"><span class="pre">position</span></code> (bin centre, bp from the TSS), <code class="docutils literal notranslate"><span class="pre">insertions</span></code> (raw count summed over TSS), <code class="docutils literal notranslate"><span class="pre">mean_insertions_per_tss</span></code>, and <code class="docutils literal notranslate"><span class="pre">normalized</span></code> (the plotted curve).</p>
+<p>One deviation from ENCODE is deliberate. ENCODE reaches the insertion site indirectly, asking <code class="docutils literal notranslate"><span class="pre">metaseq</span></code> for read <em>coverage</em> shifted by <code class="docutils literal notranslate"><span class="pre">−read_len/2</span></code> so each read’s interval is centred on its cut site; that spreads every insertion over a read-length-wide box, smoothing the profile and depressing the peak. <code class="docutils literal notranslate"><span class="pre">deamtools</span></code> counts the cut site itself at 1 bp — which is what that shift is approximating — so scores run slightly above ENCODE’s for the same library, by more the longer the reads.</p>
+</section>
+</section>
+<section id="output">
+<h2>Output<a class="headerlink" href="#output" title="Link to this heading"></a></h2>
+<p><strong><code class="docutils literal notranslate"><span class="pre">&lt;out_name&gt;.json</span></code></strong> — a machine-readable document with all the sections described above. Suitable for aggregating across many samples (for example, feeding into a comparison table).</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">&lt;out_name&gt;.html</span></code></strong> — an offline dashboard with no CDN or network dependency.
+Its default structure is:</p>
+<ol class="arabic simple">
+<li><p>Compact metadata, Overall QC and six KPI cards (percentages, K/M/B counts,
+precise values and definitions on hover/focus).</p></li>
+<li><p>Editing signal: editable C/G → edits → global rate, with per-fragment summaries
+and separate count/rate distribution panels.</p></li>
+<li><p>Enzyme sequence bias: sequence logo, context rates and a context summary.</p></li>
+<li><p>TSS enrichment: profile, score, background reference and detailed methods.</p></li>
+<li><p>Read retention and alignment diagnostics; fragment length only for paired-end.</p></li>
+<li><p>Run information, complete paths, parameters, recorded command and CSV downloads.</p></li>
+<li><p>Data-driven downstream recommendations.</p></li>
+</ol>
+<p>Overview, editing signal, TSS and the enzyme sequence-bias summary are visible
+by default. Detailed motif/context plots and tables remain collapsed. Navigation opens the necessary parent
+panels. Each numeric SVG panel supports exact-value hover, horizontal zoom/pan,
+reset, SVG export and CSV download. The edit-rate axis is linear through 1%, then
+logarithmic. The logo remains a separately downloadable PNG. These features use
+small embedded scripts, not a Plotly/CDN dependency. Without JavaScript, charts,
+native SVG hover, CSV downloads and expandable tables remain available. Printing
+expands the details and hides controls. Layout adapts to mobile screens.</p>
+<p>The numbers behind each plot are written as CSV, whether or not the figures are rendered:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>File</p></th>
+<th class="head"><p>Columns</p></th>
+<th class="head"><p>Notes</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;out_name&gt;.edits_per_fragment.csv</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">edits</span></code>, <code class="docutils literal notranslate"><span class="pre">fragments</span></code>, <code class="docutils literal notranslate"><span class="pre">fraction</span></code>, <code class="docutils literal notranslate"><span class="pre">is_overflow</span></code></p></td>
+<td><p>One row per edit count from 0 to 100. The last row is an <strong>overflow bin</strong> counting every fragment with at least 100 edits, flagged <code class="docutils literal notranslate"><span class="pre">is_overflow</span> <span class="pre">=</span> <span class="pre">True</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;out_name&gt;.edit_rate_per_fragment.csv</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">bin_start</span></code>, <code class="docutils literal notranslate"><span class="pre">bin_end</span></code>, <code class="docutils literal notranslate"><span class="pre">fragments</span></code>, <code class="docutils literal notranslate"><span class="pre">fraction</span></code></p></td>
+<td><p>200 bins of width 0.005. Half-open <code class="docutils literal notranslate"><span class="pre">[bin_start,</span> <span class="pre">bin_end)</span></code>, except the last, which also holds a rate of exactly 1.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;out_name&gt;.motif_pfm.csv</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">position</span></code>, <code class="docutils literal notranslate"><span class="pre">A</span></code>, <code class="docutils literal notranslate"><span class="pre">C</span></code>, <code class="docutils literal notranslate"><span class="pre">G</span></code>, <code class="docutils literal notranslate"><span class="pre">T</span></code></p></td>
+<td><p>Base <strong>counts</strong> at each offset from the edited base, −5 to +5, in the C→T orientation (G→A events reverse-complemented). Position 0 is the edited base itself, filled in as <code class="docutils literal notranslate"><span class="pre">C</span> <span class="pre">=</span> <span class="pre">n_events</span></code> because it is always C in that orientation. Either logo can be redrawn from it: <code class="docutils literal notranslate"><span class="pre">pd.read_csv(path,</span> <span class="pre">index_col='position')</span></code> is the position × base matrix, and dividing each row by its sum gives the frequency logo.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;out_name&gt;.tss_enrichment.csv</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">position</span></code>, <code class="docutils literal notranslate"><span class="pre">insertions</span></code>, <code class="docutils literal notranslate"><span class="pre">mean_insertions_per_tss</span></code>, <code class="docutils literal notranslate"><span class="pre">normalized</span></code></p></td>
+<td><p>Only with <code class="docutils literal notranslate"><span class="pre">--tss</span></code>; columns as described under TSS enrichment above.</p></td>
+</tr>
+</tbody>
+</table>
+<p>The JSON names each file (<code class="docutils literal notranslate"><span class="pre">editing.edits_per_fragment_csv</span></code>, <code class="docutils literal notranslate"><span class="pre">edit_rate_per_fragment.histogram_csv</span></code>, <code class="docutils literal notranslate"><span class="pre">motif.pfm_csv</span></code>, <code class="docutils literal notranslate"><span class="pre">tss_enrichment.profile_csv</span></code>) rather than repeating the numbers, so there is one copy of each distribution.</p>
+<p>The header shows filenames, sample, layout, recorded version and generation time.
+Complete paths are under <strong>Show full paths</strong>. Collapsing is not redaction: paths
+remain in the default HTML. Use <code class="docutils literal notranslate"><span class="pre">--redact-paths</span></code> to remove directory components. The CLI records its actual argument vector in provenance;
+its shell-quoted representation is displayed as Command. Original shell quoting
+cannot be recovered. Library calls omit Command unless it is explicitly supplied.
+Missing metadata in older reports is shown as “Not recorded”, never inferred.</p>
+</section>
+<section id="choosing-parameters">
+<h2>Choosing parameters<a class="headerlink" href="#choosing-parameters" title="Link to this heading"></a></h2>
+<p><strong><code class="docutils literal notranslate"><span class="pre">--min_mapq</span></code> / <code class="docutils literal notranslate"><span class="pre">--min_baseq</span></code></strong> — To match unfiltered <code class="docutils literal notranslate"><span class="pre">bam2bw</span></code> edit tracks,
+use the same BAM and minimum base quality, and set <code class="docutils literal notranslate"><span class="pre">qc</span> <span class="pre">--min_mapq</span> <span class="pre">0</span></code>.
+For a MAPQ cutoff, pre-filter and index a common input BAM. Use whole-genome
+tracks and full QC sampling when comparing totals.</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">--tss_flank</span></code></strong> — 2000 bp (default) is the ENCODE window. Changing it changes the background, since that is defined relative to the window edges, so a score computed with a different flank is not comparable to a published one.</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">--threads</span></code></strong> — The number of worker processes. Parallelism is at the chromosome level, so setting <code class="docutils literal notranslate"><span class="pre">--threads</span></code> above the number of chromosomes provides no benefit, and the largest chromosome sets the floor on run time. Each worker holds one chromosome’s reference sequence, so memory grows with the worker count. The separate TSS pass batches overlapping windows (up to approximately 1 Mb of centre span) to reduce repeated BAM decompression. Each original TSS still contributes independently, including repeated annotations. The mate cache evicts unmatched records once their declared mate coordinate has passed; <code class="docutils literal notranslate"><span class="pre">diagnostics.pending_mates_peak</span></code> records the maximum per-chromosome cache size.</p>
+</section>
+<section id="schema-2-0-definitions-and-missing-values">
+<span id="schema-20-definitions-and-missing-values"></span><h2>Schema 2.0: definitions and missing values<a class="headerlink" href="#schema-2-0-definitions-and-missing-values" title="Link to this heading"></a></h2>
+<p>Schema 2.0 separates unrestricted global editing counts from context statistics.
+Global and per-fragment editing use all merged, quality-passing A/C/G/T calls at
+reference C/G, including contig edges and sites adjacent to ambiguous reference
+bases. <code class="docutils literal notranslate"><span class="pre">context_summary</span></code> counts only sites with a complete ACGT trinucleotide;
+its totals need not equal <code class="docutils literal notranslate"><span class="pre">editing</span></code> totals. Older reports used context-restricted
+global counts and should not be pooled with schema 2.0 without recomputation.</p>
+<p>Means and medians of edit counts and fragment lengths use exact, untruncated
+frequency tables. Display histograms can still have overflow bins. The
+per-fragment rate median remains approximate (0.005-wide bins), with its method
+recorded in JSON. Undefined rates and summaries are <code class="docutils literal notranslate"><span class="pre">null</span></code>, not zero; a zero TSS
+background produces a null score and empty normalized CSV cells. JSON never
+contains NaN or Infinity. <code class="docutils literal notranslate"><span class="pre">status</span></code> records unavailable calculations and TSS
+annotation exclusions (unknown contigs and windows outside contig bounds).
+Point TSS records with <code class="docutils literal notranslate"><span class="pre">start</span> <span class="pre">==</span> <span class="pre">end</span></code> are supported without shifting coordinates,
+as are 1-bp and wider intervals. Negative starts, reversed intervals and malformed
+coordinates fail before the expensive BAM scan; parsed sites are reused.
+BAM/FASTA contig-length mismatches also fail early.</p>
+<p><code class="docutils literal notranslate"><span class="pre">file_reads</span></code> contains full-file indexed mapped/unmapped/total counts, including
+unplaced unmapped reads. <code class="docutils literal notranslate"><span class="pre">reads</span></code> contains sampled record statistics; filtering
+reason counts overlap and must not be added to derive a discarded total.
+<code class="docutils literal notranslate"><span class="pre">provenance</span></code> records version, sample, input paths, timestamp and parameters.</p>
+</section>
+<section id="deaminase-and-alignment-diagnostics">
+<h2>Deaminase and alignment diagnostics<a class="headerlink" href="#deaminase-and-alignment-diagnostics" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">editing.zero_edit_fraction</span></code> includes all analyzed fragments, including those
+without editable bases. The <code class="docutils literal notranslate"><span class="pre">zero_edit_by_opportunities.csv</span></code> stratifies by
+<strong>0</strong>, <strong>1–10</strong>, <strong>11–25</strong>, <strong>26–50</strong>, <strong>51–100</strong>, and <strong>101+</strong> opportunities.
+A zero-edit fragment is not by itself evidence of closed chromatin.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">edit_directions.csv</span></code> is a sparse joint frequency table with columns
+<code class="docutils literal notranslate"><span class="pre">ct_edits,ga_edits,fragments</span></code>. Both directions are independent of read strand.
+JSON also reports direction totals and fragments containing both patterns.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">diagnostics</span></code> reports non-edit mismatch frequency among merged, quality-filtered
+ACGT aligned bases, plus overlap disagreements and equal-quality conflicts
+relative to overlapping quality-passing positions. Equal-quality conflicts are
+removed from base counting.</p></li>
+<li><p>CIGAR insertion and soft-clip rates use passing-read query bases (M/I/S/=/X);
+deletion rate uses reference M/D/=/X bases. These are record-level measurements,
+include mate overlaps, and are not base-quality filtered.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">motif_enrichment.csv</span></code> records edited and opportunity counts/frequencies and their
+ratio for each offset/base. Both sets use complete ACGT windows, the same filters,
+and a common C-centred orientation. No pseudocount is added: missing background
+or no edited events gives an empty ratio. This auxiliary CSV remains available
+for downstream analysis, but its heatmap is not displayed in the HTML report.
+The report retains the frequency/bits motif logo and trinucleotide context-rate
+plot. These describe sequence preference; they do not perform footprint bias
+correction. <code class="docutils literal notranslate"><span class="pre">context.csv</span></code> and <code class="docutils literal notranslate"><span class="pre">fragment_length.csv</span></code>
+provide the numbers behind the corresponding plots. All diagnostic CSVs are
+written with <code class="docutils literal notranslate"><span class="pre">--no_plot</span></code> as well.</p>
+</section>
+<section id="compare-multiple-samples">
+<h2>Compare multiple samples<a class="headerlink" href="#compare-multiple-samples" title="Link to this heading"></a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>deamtools<span class="w"> </span>qc-summary<span class="w"> </span>--reports<span class="w"> </span>results/sample1.json<span class="w"> </span>results/sample2.json<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--out_dir<span class="w"> </span>results/comparison<span class="w"> </span>--out_name<span class="w"> </span>cohort
+</pre></div>
+</div>
+<p>Writes <code class="docutils literal notranslate"><span class="pre">cohort.csv</span></code> and a standalone <code class="docutils literal notranslate"><span class="pre">cohort.html</span></code> with sample identity, schema,
+filters, sampling fraction, editing metrics, TSS, mismatch rates and context
+preferences. Missing fields remain empty/n/a. Legacy reports are labelled;
+no values are pooled and no automatic quality thresholds are applied.</p>
+</section>
+<section id="interpretation-rules">
+<h2>Interpretation rules<a class="headerlink" href="#interpretation-rules" title="Link to this heading"></a></h2>
+<p><strong>Data checks PASS/FAIL refers only to data availability and arithmetic
+consistency</strong>, not to a biological assay-quality grade. The four named checks
+require passing reads, editable bases, passing ≤ total reads, and
+0 ≤ edited ≤ editable bases. An unavailable or inconsistent input fails these
+checks; annotation exclusions, an unavailable requested TSS score, absent edits,
+or observed variation across context rates generate advisory notes. The report
+lists every check and advisory so the summary can be audited. Advisory notes
+are displayed separately and never turn passing data checks into WARNING.
+Green is reserved for validation, teal for descriptive observations, amber for
+advisories, red for failed validation, and gray for unavailable values.</p>
+<p>No universal edit-rate, duplicate-rate or TSS “ideal” threshold is configured.
+Cards therefore use descriptive labels such as “Assay-dependent”, “Available”,
+“Duplicate-flagged records” and “flank-normalized peak”. Zero duplicate flags
+may reflect upstream deduplication and do not establish original library
+complexity. TSS has a <strong>1× flank-background reference</strong>, not an invented acceptable/ideal gauge. This implementation’s
+unsmoothed 1-bp cut profile is not numerically identical to ENCODE’s smoothed
+coverage calculation.</p>
+<p>The <strong>Top-context / pooled edit rate</strong> divides its edit fraction by the opportunity-weighted
+pooled fraction of valid trinucleotide contexts. Both populations use the same
+context constraints; the global editing rate is also displayed separately.
+This is descriptive, not a statistical test, and no entropy or KL score is
+introduced. Inspect opportunities for sparse contexts before interpretation.
+The read-retention module also shows available filtering reason counts, including
+QC-fail, low MAPQ, secondary and duplicate flags. Filter categories overlap and
+do not sum to excluded reads; the dashboard does not invent a residual “other”
+category or subtract overlapping flags sequentially.</p>
+</section>
+<section id="portable-directory-output">
+<h2>Portable directory output<a class="headerlink" href="#portable-directory-output" title="Link to this heading"></a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>deamtools<span class="w"> </span>qc<span class="w"> </span>--bam<span class="w"> </span>sample.bam<span class="w"> </span>--fasta<span class="w"> </span>genome.fa<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--out_dir<span class="w"> </span>results<span class="w"> </span>--out_name<span class="w"> </span>sample<span class="w"> </span>--report-dir<span class="w"> </span>results/sample_dashboard
+</pre></div>
+</div>
+<p>Open <code class="docutils literal notranslate"><span class="pre">results/sample_dashboard/report.html</span></code>. Share the whole directory, including
+<code class="docutils literal notranslate"><span class="pre">assets/</span></code>, CSVs and <code class="docutils literal notranslate"><span class="pre">metrics.json</span></code>. Large PNG and CSV payloads are external;
+compact interactive SVG markup remains inline and an exportable copy is also
+saved under <code class="docutils literal notranslate"><span class="pre">assets/</span></code>. Without <code class="docutils literal notranslate"><span class="pre">--report-dir</span></code>, PNGs and CSV downloads are embedded
+in the single HTML. <code class="docutils literal notranslate"><span class="pre">--no_plot</span></code> retains all tables, status explanations and CSVs.</p>
+<p>To rebuild presentation from saved outputs without rescanning BAM:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">deamtools.qc.report</span><span class="w"> </span><span class="kn">import</span> <span class="n">write_report</span>
+
+<span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"results/sample.json"</span><span class="p">)</span> <span class="k">as</span> <span class="n">stream</span><span class="p">:</span>
+    <span class="n">metrics</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+<span class="n">write_report</span><span class="p">(</span><span class="n">metrics</span><span class="p">,</span> <span class="s2">"results"</span><span class="p">,</span> <span class="s2">"sample"</span><span class="p">,</span>
+             <span class="n">report_dir</span><span class="o">=</span><span class="s2">"results/sample_dashboard"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Only recorded fields and available companion CSVs are used. A legacy report
+without a fragment-length CSV cannot reconstruct its original length plot;
+summary values remain available. Rebuilding the report does not update the
+underlying QC metrics or their schema.</p>
+<section id="shareable-reports">
+<h3>Shareable reports<a class="headerlink" href="#shareable-reports" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>deamtools<span class="w"> </span>qc<span class="w"> </span>--bam<span class="w"> </span>sample.bam<span class="w"> </span>--fasta<span class="w"> </span>genome.fa<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--out_dir<span class="w"> </span>results<span class="w"> </span>--out_name<span class="w"> </span>sample<span class="w"> </span>--redact-paths<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--report-dir<span class="w"> </span>results/sample_shareable
+</pre></div>
+</div>
+<p>The HTML source contains basenames for BAM, FASTA and TSS annotation, including
+inside tooltips and collapsed sections. Directory components in the recorded
+command and path-valued run parameters are removed as well; an executable such
+as <code class="docutils literal notranslate"><span class="pre">/Users/name/.venv/bin/deamtools</span></code> becomes <code class="docutils literal notranslate"><span class="pre">deamtools</span></code>. Unparseable recorded
+commands are omitted rather than copied verbatim. The portable <code class="docutils literal notranslate"><span class="pre">metrics.json</span></code>
+is also redacted. The original <code class="docutils literal notranslate"><span class="pre">results/sample.json</span></code> and returned metrics retain
+full provenance for local reproducibility. Sample names and basenames are retained;
+this is path redaction, not complete anonymization.</p>
+<p>When regenerating from saved outputs, pass <code class="docutils literal notranslate"><span class="pre">redact_paths=True</span></code> to <code class="docutils literal notranslate"><span class="pre">write_report</span></code>.
+The input metrics dictionary is not modified. Default reports retain full paths.</p>
+</section>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="bam2fragment.html" class="btn btn-neutral float-left" title="bam2fragment" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="match.html" class="btn btn-neutral float-right" title="match" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Zhijian Li.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

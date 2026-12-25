@@ -1,0 +1,448 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>bam2bw &mdash; DeamTools</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=a7ae4c86" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=59fadc99"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="bam2fragment" href="bam2fragment.html" />
+    <link rel="prev" title="align" href="align.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            DeamTools
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../installation.html#requirements">Requirements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../installation.html#install-deamtools">Install DeamTools</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../installation.html#python-dependencies">Python dependencies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../installation.html#verify-installation">Verify installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../installation.html#running-tests">Running tests</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Commands</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="index.html">index</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="index.html#synopsis">Synopsis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#arguments">Arguments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#requirements">Requirements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#how-it-works">How it works</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#outputs">Outputs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#examples">Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="index.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="align.html">align</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="align.html#synopsis">Synopsis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="align.html#required-inputs">Required inputs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="align.html#optional-arguments">Optional arguments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="align.html#requirements">Requirements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="align.html#how-it-works">How it works</a></li>
+<li class="toctree-l2"><a class="reference internal" href="align.html#examples">Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="align.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">bam2bw</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#editing-tracks">Editing tracks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#tn5-insertion-track">Tn5 insertion track</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#parameters">Parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#migrating-from-0-1-4">Migrating from 0.1.4</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="bam2fragment.html">bam2fragment</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="bam2fragment.html#synopsis">Synopsis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bam2fragment.html#required-inputs">Required inputs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bam2fragment.html#optional-arguments">Optional arguments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bam2fragment.html#output-format">Output format</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bam2fragment.html#examples">Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bam2fragment.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="qc.html">qc</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="qc.html#synopsis">Synopsis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qc.html#required-inputs">Required inputs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qc.html#optional-arguments">Optional arguments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qc.html#output-control">Output control</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qc.html#input-file-preparation">Input file preparation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qc.html#examples">Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qc.html#metrics">Metrics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qc.html#output">Output</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qc.html#choosing-parameters">Choosing parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qc.html#schema-2-0-definitions-and-missing-values">Schema 2.0: definitions and missing values</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qc.html#deaminase-and-alignment-diagnostics">Deaminase and alignment diagnostics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qc.html#compare-multiple-samples">Compare multiple samples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qc.html#interpretation-rules">Interpretation rules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="qc.html#portable-directory-output">Portable directory output</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="match.html">match</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="match.html#synopsis">Synopsis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="match.html#required-inputs">Required inputs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="match.html#optional-arguments">Optional arguments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="match.html#requirements">Requirements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="match.html#how-it-works">How it works</a></li>
+<li class="toctree-l2"><a class="reference internal" href="match.html#output">Output</a></li>
+<li class="toctree-l2"><a class="reference internal" href="match.html#examples">Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="match.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="footprint.html">footprint</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="footprint.html#synopsis">Synopsis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="footprint.html#required-inputs">Required inputs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="footprint.html#optional-arguments">Optional arguments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="footprint.html#how-it-works">How it works</a></li>
+<li class="toctree-l2"><a class="reference internal" href="footprint.html#output">Output</a></li>
+<li class="toctree-l2"><a class="reference internal" href="footprint.html#examples">Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="footprint.html#notes">Notes</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="seq2edit.html">seq2edit</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="seq2edit.html#synopsis">Synopsis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="seq2edit.html#required-inputs">Required inputs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="seq2edit.html#optional-arguments">Optional arguments</a></li>
+<li class="toctree-l2"><a class="reference internal" href="seq2edit.html#how-it-works">How it works</a></li>
+<li class="toctree-l2"><a class="reference internal" href="seq2edit.html#outputs">Outputs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="seq2edit.html#examples">Examples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="seq2edit.html#notes">Notes</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../algorithm.html">Algorithm</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../algorithm.html#biological-basis">Biological basis</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../algorithm.html#strand-convention">Strand convention</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../algorithm.html#deamination-aware-alignment-index-align">Deamination-aware alignment (<code class="docutils literal notranslate"><span class="pre">index</span></code> + <code class="docutils literal notranslate"><span class="pre">align</span></code>)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../algorithm.html#edit-detection-conventions">Edit detection conventions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../algorithm.html#tn5-cut-sites-bam2bw-event-tn5">Tn5 cut sites (<code class="docutils literal notranslate"><span class="pre">bam2bw</span> <span class="pre">--event</span> <span class="pre">tn5</span></code>)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../algorithm.html#signal-generation-bam2bw">Signal generation (<code class="docutils literal notranslate"><span class="pre">bam2bw</span></code>)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../algorithm.html#enzyme-sequence-bias">Enzyme sequence bias</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../algorithm.html#parallelism-and-output">Parallelism and output</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../algorithm.html#memory-use">Memory use</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../api.html">API reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../api.html#deamtools-align-index"><code class="docutils literal notranslate"><span class="pre">deamtools.align.index</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api.html#deamtools-align-align"><code class="docutils literal notranslate"><span class="pre">deamtools.align.align</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api.html#deamtools-preprocessing-bam2bw"><code class="docutils literal notranslate"><span class="pre">deamtools.preprocessing.bam2bw</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api.html#deamtools-preprocessing-bam2fragment"><code class="docutils literal notranslate"><span class="pre">deamtools.preprocessing.bam2fragment</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api.html#deamtools-qc"><code class="docutils literal notranslate"><span class="pre">deamtools.qc</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api.html#deamtools-motif-match"><code class="docutils literal notranslate"><span class="pre">deamtools.motif.match</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api.html#deamtools-footprint"><code class="docutils literal notranslate"><span class="pre">deamtools.footprint</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="../api.html#deamtools-utils"><code class="docutils literal notranslate"><span class="pre">deamtools.utils</span></code></a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">DeamTools</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">bam2bw</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/usage/bam2bw.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="bam2bw">
+<h1>bam2bw<a class="headerlink" href="#bam2bw" title="Link to this heading"></a></h1>
+<p>Write single-base BigWig tracks from a coordinate-sorted, indexed BAM.
+The default <code class="docutils literal notranslate"><span class="pre">edit</span></code> event produces three matched tracks in one pass.
+Use <code class="docutils literal notranslate"><span class="pre">--event</span> <span class="pre">tn5</span></code> for a single track of Tn5 insertion counts.</p>
+<section id="editing-tracks">
+<h2>Editing tracks<a class="headerlink" href="#editing-tracks" title="Link to this heading"></a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>deamtools<span class="w"> </span>bam2bw<span class="w"> </span>--bam<span class="w"> </span>sample.bam<span class="w"> </span>--fasta<span class="w"> </span>hg38.fa<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--out_dir<span class="w"> </span>results<span class="w"> </span>--out_name<span class="w"> </span>sample<span class="w"> </span>--threads<span class="w"> </span><span class="m">4</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>File</p></th>
+<th class="head"><p>Value at a covered reference C or G</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">results/sample.count.bw</span></code></p></td>
+<td><p>Raw number of C→T or G→A observations</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">results/sample.coverage.bw</span></code></p></td>
+<td><p>Number of eligible fragment observations, including unedited calls</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">results/sample.ratio.bw</span></code></p></td>
+<td><p>Count divided by coverage at every positive depth</p></td>
+</tr>
+</tbody>
+</table>
+<p>All three tracks store entries at <strong>the same positions</strong>. Each position must
+have a reference C or G and at least one passing A/C/G/T call. A reference
+C with an observed A, for example, contributes to coverage only. A read N,
+an insertion, a deletion or an unsequenced gap between mates contributes
+nothing at that reference position.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Example</p></th>
+<th class="head text-right"><p>Count</p></th>
+<th class="head text-right"><p>Coverage</p></th>
+<th class="head text-right"><p>Ratio</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>C covered by three T and one C calls</p></td>
+<td class="text-right"><p>3</p></td>
+<td class="text-right"><p>4</p></td>
+<td class="text-right"><p>0.75</p></td>
+</tr>
+<tr class="row-odd"><td><p>G covered by a single A</p></td>
+<td class="text-right"><p>1</p></td>
+<td class="text-right"><p>1</p></td>
+<td class="text-right"><p>1</p></td>
+</tr>
+<tr class="row-even"><td><p>G covered by five G calls</p></td>
+<td class="text-right"><p>0</p></td>
+<td class="text-right"><p>5</p></td>
+<td class="text-right"><p>0</p></td>
+</tr>
+<tr class="row-odd"><td><p>No passing call, or reference outside C/G</p></td>
+<td class="text-right"><p>absent</p></td>
+<td class="text-right"><p>absent</p></td>
+<td class="text-right"><p>absent</p></td>
+</tr>
+</tbody>
+</table>
+<p>A covered, unedited position has an explicit zero in both count and ratio.
+Missing entries include unobserved positions, non-editable reference bases
+and positions outside selected regions. Treat missing coverage as zero
+opportunities within the processed region. Leave the corresponding ratio
+undefined. For a regional edit fraction, divide the sum of counts by the sum
+of coverage across that region. A zero denominator gives no estimate.</p>
+<section id="counting-rules">
+<h3>Counting rules<a class="headerlink" href="#counting-rules" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Both C→T and G→A count on either read orientation.</p></li>
+<li><p>The two mates of a fragment contribute at most once per reference base.
+The higher base quality wins a disagreement. A tie between disagreeing
+bases removes that position from all three tracks.</p></li>
+<li><p>Single-end reads and passing mates without a passing partner count as
+one-record fragments. Coverage measures sequenced bases only.</p></li>
+<li><p>Both events exclude unmapped, duplicate, QC-failed, secondary and
+supplementary records. <strong>All MAPQ values are eligible</strong>, including 0.
+To select a MAPQ threshold, filter and index the input BAM upstream.</p></li>
+</ul>
+<p>To compare whole-genome edit and coverage totals against <a class="reference internal" href="qc.html"><span class="std std-doc">qc</span></a>, use
+the same BAM and base quality threshold, disable subsampling and run
+<code class="docutils literal notranslate"><span class="pre">qc</span> <span class="pre">--min_mapq</span> <span class="pre">0</span></code>. The default QC mapping threshold remains 20. With QC
+schema 2.0, compare with <code class="docutils literal notranslate"><span class="pre">editing.total_edits</span></code> and
+<code class="docutils literal notranslate"><span class="pre">editing.total_opportunities</span></code>.</p>
+</section>
+</section>
+<section id="tn5-insertion-track">
+<h2>Tn5 insertion track<a class="headerlink" href="#tn5-insertion-track" title="Link to this heading"></a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>deamtools<span class="w"> </span>bam2bw<span class="w"> </span>--bam<span class="w"> </span>sample.bam<span class="w"> </span>--event<span class="w"> </span>tn5<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--out_dir<span class="w"> </span>results<span class="w"> </span>--out_name<span class="w"> </span>sample_tn5
+</pre></div>
+</div>
+<p>This produces <code class="docutils literal notranslate"><span class="pre">results/sample_tn5.bw</span></code>. Each eligible read contributes one
+shifted 5′ end. A pair can contribute two cuts. Tn5 uses the same flag
+filters as editing, does not open the FASTA and skips base-quality filtering
+and mate merging. Only nonzero cut counts are stored.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Coordinate convention</p></th>
+<th class="head text-right"><p>Forward shift</p></th>
+<th class="head text-right"><p>Reverse shift</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Standard Tn5</p></td>
+<td class="text-right"><p>+4</p></td>
+<td class="text-right"><p>−5</p></td>
+</tr>
+<tr class="row-odd"><td><p>Raw 5′ bases</p></td>
+<td class="text-right"><p>0</p></td>
+<td class="text-right"><p>−1</p></td>
+</tr>
+<tr class="row-even"><td><p>Already shifted coordinates</p></td>
+<td class="text-right"><p>0</p></td>
+<td class="text-right"><p>0</p></td>
+</tr>
+</tbody>
+</table>
+<p>The forward shift is relative to <code class="docutils literal notranslate"><span class="pre">reference_start</span></code>, the reverse shift to
+the exclusive <code class="docutils literal notranslate"><span class="pre">reference_end</span></code>. With <code class="docutils literal notranslate"><span class="pre">--extend_size</span> <span class="pre">E</span></code>, a cut contributes to
+the interval from E bases before to E bases after it, clipped to the
+selected region. See the <a class="reference internal" href="../algorithm.html"><span class="std std-doc">algorithm</span></a> for the geometry.</p>
+</section>
+<section id="parameters">
+<h2>Parameters<a class="headerlink" href="#parameters" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Argument</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--bam</span> <span class="pre">FILE</span></code></p></td>
+<td><p>required</p></td>
+<td><p>Coordinate-sorted BAM with an index</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--fasta</span> <span class="pre">FILE</span></code></p></td>
+<td><p>required for edit</p></td>
+<td><p>Reference FASTA with a matching .fai</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--out_dir</span> <span class="pre">DIR</span></code></p></td>
+<td><p>required</p></td>
+<td><p>Output directory, created if needed</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--out_name</span> <span class="pre">NAME</span></code></p></td>
+<td><p>required</p></td>
+<td><p>File prefix without an extension</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--chrom_sizes</span> <span class="pre">FILE</span></code></p></td>
+<td><p>BAM header</p></td>
+<td><p>Tab-separated chromosome names and lengths</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--regions</span> <span class="pre">FILE</span></code></p></td>
+<td><p>whole genome</p></td>
+<td><p>BED intervals, zero-based and half-open. Adjacent and overlapping intervals are merged</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--event</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">edit</span></code></p></td>
+<td><p>Either <code class="docutils literal notranslate"><span class="pre">edit</span></code> or <code class="docutils literal notranslate"><span class="pre">tn5</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--min_baseq</span> <span class="pre">INT</span></code></p></td>
+<td><p>20</p></td>
+<td><p>Minimum base quality for edits and coverage</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--forward_shift</span> <span class="pre">INT</span></code></p></td>
+<td><p>+4</p></td>
+<td><p>Forward Tn5 shift in bp</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--reverse_shift</span> <span class="pre">INT</span></code></p></td>
+<td><p>−5</p></td>
+<td><p>Reverse Tn5 shift in bp</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--extend_size</span> <span class="pre">INT</span></code></p></td>
+<td><p>0</p></td>
+<td><p>Nonnegative Tn5 extension per side. Nonzero values are rejected for edits</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--threads</span> <span class="pre">INT</span></code></p></td>
+<td><p>1</p></td>
+<td><p>Number of worker processes</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="migrating-from-0-1-4">
+<span id="migrating-from-014"></span><h2>Migrating from 0.1.4<a class="headerlink" href="#migrating-from-0-1-4" title="Link to this heading"></a></h2>
+<p>Run the edit command once and select the file needed downstream. Existing
+<code class="docutils literal notranslate"><span class="pre">&lt;name&gt;.bw</span></code> files from prior edit runs are left in place and can be stale.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Former setting</p></th>
+<th class="head"><p>Current workflow</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--mode</span> <span class="pre">count</span></code> or <code class="docutils literal notranslate"><span class="pre">--mode</span> <span class="pre">ratio</span></code></p></td>
+<td><p>Omit the option. Use <code class="docutils literal notranslate"><span class="pre">.count.bw</span></code> or <code class="docutils literal notranslate"><span class="pre">.ratio.bw</span></code>. Both come with <code class="docutils literal notranslate"><span class="pre">.coverage.bw</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--min_mapq</span></code></p></td>
+<td><p>Pre-filter the BAM if needed. For example, <code class="docutils literal notranslate"><span class="pre">samtools</span> <span class="pre">view</span> <span class="pre">-b</span> <span class="pre">-q</span> <span class="pre">20</span> <span class="pre">-o</span> <span class="pre">q20.bam</span> <span class="pre">sample.bam</span></code> followed by <code class="docutils literal notranslate"><span class="pre">samtools</span> <span class="pre">index</span> <span class="pre">q20.bam</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">--min_coverage</span></code></p></td>
+<td><p>Use the coverage track to mask low-depth positions downstream</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">--normalize</span></code> and <code class="docutils literal notranslate"><span class="pre">--scale_factor</span></code></p></td>
+<td><p>Apply custom scaling downstream to a separate copy of the raw counts</p></td>
+</tr>
+<tr class="row-even"><td><p>Edit-site extension</p></td>
+<td><p>Smooth a separate copy downstream. Keep original counts paired with their coverage</p></td>
+</tr>
+</tbody>
+</table>
+<p>The <a class="reference internal" href="../api.html"><span class="std std-doc">Python API</span></a> follows the same output convention. Options
+after <code class="docutils literal notranslate"><span class="pre">bed_path</span></code> are keyword-only.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="align.html" class="btn btn-neutral float-left" title="align" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="bam2fragment.html" class="btn btn-neutral float-right" title="bam2fragment" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Zhijian Li.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
